@@ -1,0 +1,13 @@
+# HomeAssistant – Projektkontext
+
+## Kurzbeschreibung
+Home-Assistant-Projektrepository. Der konkrete Umfang ist im vorhandenen README noch nicht beschrieben.
+
+## Verbindliche technische Dokumentation
+Die bestehende [README.md](README.md) und weitere bereits vorhandene Dateien sind für technische Details maßgeblich. Diese Datei ersetzt keine Projektdokumentation und ändert keine Laufzeitkonfiguration.
+
+## Ziele und Umfang
+Noch projektbezogen zu vervollständigen. Keine unbestätigten Annahmen als Fakten ausgeben.
+
+## Zusammenarbeit
+Code, Status, Entscheidungen und Aufgaben werden in `fab242/HomeAssistant` gepflegt; Codeänderungen per Branch/Pull Request. Zentrale KI-Regeln werden separat verwaltet.
