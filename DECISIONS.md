@@ -5,4 +5,6 @@
 | 2026-10-24 | Projektspezifische Fakten und Arbeitsstände werden im eigenen Repository dokumentiert | Keine konkurrierenden Kopien im zentralen KI-Verwaltungs-Repository |
 | 2026-10-24 | Codeänderungen werden per Branch/Pull Request vorgeschlagen | Nachvollziehbare Prüfung vor Merge nach `main` |
 
+| 2026-10-24 | Home-Flex-Kontextdialoge über ein separates, auf Home Flex beschränktes JavaScript-Modul stylen | Kein globaler Theme-Eingriff; bestehende Dashboard-Karten und Dialogfunktionen bleiben erhalten. Ressource getrennt rückbaubar. |
+
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
