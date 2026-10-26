@@ -11,3 +11,9 @@
 - [ ] Home Flex nach vollständigem Neuladen im Browser öffnen; System-Popup auf Desktop, iPad und iPhone prüfen (Kacheln, Statuswerte und Diagramme).
 - [ ] Bestätigen, dass der schwebende System-Button weiterhin erreichbar ist und die System-Unterseite leer bleibt.
 - [ ] Optional später: Lovelace-Ressource als versionierbare Projektdatei aufnehmen, ohne Zugangsdaten oder private Zustandswerte zu übernehmen.
+
+## Home Flex – Baseline v1 (26.10.2026)
+- [ ] Baseline-v1-Pull-Request prüfen; Merge nach `main` nur nach ausdrücklicher Freigabe.
+- [ ] Dashboard sowie System-Popup nach Neuladen auf Desktop, iPad und iPhone visuell und funktional prüfen.
+- [ ] Bei späterer Gestaltung die unveränderte Baseline `home-flex/dashboard.json` als Referenz verwenden, Änderungen differenziert testen und in Home Assistant gesondert freigeben.
+- [ ] Bei Bedarf externe HACS-/Integrationsressourcen und nicht exportierte Laufzeitbilder auf ihre Wiederherstellbarkeit prüfen.

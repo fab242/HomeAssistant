@@ -6,5 +6,6 @@
 | 2026-10-24 | Codeänderungen werden per Branch/Pull Request vorgeschlagen | Nachvollziehbare Prüfung vor Merge nach `main` |
 
 | 2026-10-24 | Home-Flex-Kontextdialoge über ein separates, auf Home Flex beschränktes JavaScript-Modul stylen | Kein globaler Theme-Eingriff; bestehende Dashboard-Karten und Dialogfunktionen bleiben erhalten. Ressource getrennt rückbaubar. |
+| 2026-10-26 | Home Flex als vollständigen, unveränderten API-Export (Baseline v1) auf separatem Branch mit Pull Request versionieren | Reproduzierbarer Ausgangspunkt für Designänderungen ohne Eingriff in die Live-Konfiguration oder in `main` |
 
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.

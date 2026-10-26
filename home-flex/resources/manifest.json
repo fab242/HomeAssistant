@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "baseline": "v1",
+  "snapshot_date": "2026-10-26",
+  "dashboard": {
+    "title": "Home Flex",
+    "url_path": "dashboard-home-flex",
+    "mode": "storage",
+    "configuration_file": "home-flex/dashboard.json",
+    "config_hash": "d94d4e4246503105",
+    "views": [
+      {
+        "index": 0,
+        "path": "home",
+        "title": "Home",
+        "subview": false
+      },
+      {
+        "index": 1,
+        "path": "wohnzimmer",
+        "title": "Wohnzimmer",
+        "subview": true
+      },
+      {
+        "index": 2,
+        "path": "schlafzimmer",
+        "title": "Schlafzimmer",
+        "subview": true
+      },
+      {
+        "index": 3,
+        "path": "rune",
+        "title": "Kinderzimmer",
+        "subview": true
+      },
+      {
+        "index": 4,
+        "path": "kueche",
+        "title": "Küche",
+        "subview": true
+      },
+      {
+        "index": 5,
+        "path": "bad",
+        "title": "Bad",
+        "subview": true
+      },
+      {
+        "index": 6,
+        "path": "flur",
+        "title": "Flur",
+        "subview": true
+      },
+      {
+        "index": 7,
+        "path": "keller",
+        "title": "Keller",
+        "subview": true
+      },
+      {
+        "index": 8,
+        "path": "auto",
+        "title": "Auto",
+        "subview": true
+      },
+      {
+        "index": 9,
+        "path": "sdui",
+        "title": "SDUI",
+        "subview": false
+      },
+      {
+        "index": 10,
+        "path": "einkauf",
+        "title": "Einkauf",
+        "subview": true
+      },
+      {
+        "index": 11,
+        "path": "home-15",
+        "title": "15 Zoll",
+        "subview": true
+      },
+      {
+        "index": 12,
+        "path": "home-ipad",
+        "title": "iPad",
+        "subview": true
+      },
+      {
+        "index": 13,
+        "path": "home-iphone",
+        "title": "iPhone",
+        "subview": true
+      },
+      {
+        "index": 14,
+        "path": "system",
+        "title": "System",
+        "subview": true
+      }
+    ],
+    "custom_card_types": [
+      "custom:apexcharts-card",
+      "custom:appliance-coffee-maker-card",
+      "custom:appliance-dishwasher-card",
+      "custom:appliance-fridge-card",
+      "custom:appliance-washer-card",
+      "custom:auto-entities",
+      "custom:bubble-card",
+      "custom:button-card",
+      "custom:calendar-card-pro",
+      "custom:clock-weather-card",
+      "custom:config-template-card",
+      "custom:delivery-card",
+      "custom:einkauf-flex-card",
+      "custom:expander-card",
+      "custom:fab-temperature-slider",
+      "custom:gap-card",
+      "custom:layout-card",
+      "custom:mini-graph-card",
+      "custom:mushroom-chips-card",
+      "custom:mushroom-legacy-template-card",
+      "custom:mushroom-template-card",
+      "custom:mushroom-title-card",
+      "custom:room-summary-card",
+      "custom:spotify-flex-flow-card",
+      "custom:stack-in-card",
+      "custom:swipe-card",
+      "custom:vehicle-status-card",
+      "custom:vertical-stack-in-card"
+    ]
+  },
+  "notes": [
+    "Ressourcenregistrierung ist instanzweit und nicht ausschließlich dem Dashboard Home Flex zugeordnet.",
+    "HACS-, Integrations- und Drittanbieter-JavaScript-Dateien sind nicht Bestandteil dieses Repositories.",
+    "Die bestehende Dialogressource wird unter home-flex/dialogs/ versioniert.",
+    "Die Dateien sind ein Export, keine Live-Synchronisierung oder automatische Installation."
+  ],
+  "inline_resources": [
+    {
+      "resource_id": "10502695bd5644e3ae671622f4444312",
+      "name": "Medienplayer-Liedtext",
+      "repo_path": "home-flex/resources/inline/media-player-lyrics.js",
+      "registered_type": "module"
+    },
+    {
+      "resource_id": "f8aee7910a0047dd8dc2bd035d2a7923",
+      "name": "Fab Temperature Slider",
+      "repo_path": "home-flex/resources/inline/fab-temperature-slider.js",
+      "registered_type": "module"
+    },
+    {
+      "resource_id": "ecc217be4be649709372706fe2026ad7",
+      "name": "Einkauf Flex Card",
+      "repo_path": "home-flex/resources/inline/einkauf-flex-card.js",
+      "registered_type": "module"
+    },
+    {
+      "resource_id": "2bc6869490a442a18b0361e7ec0f74d4",
+      "name": "Schwebender System-Button und System-Popup",
+      "repo_path": "home-flex/resources/inline/home-flex-system-button.js",
+      "registered_type": "module"
+    },
+    {
+      "resource_id": "cd2321c8992e49f28b980b2323459467",
+      "name": "Neumorphe Kontextdialoge",
+      "repo_path": "home-flex/dialogs/home-flex-neumorphic-dialogs.js",
+      "registered_type": "module"
+    },
+    {
+      "resource_id": "e7eed4955a74477fb6e43647cc0821de",
+      "name": "Einkaufsliste-Preis-Karte",
+      "repo_path": "home-flex/resources/inline/einkaufsliste-price-card.js",
+      "registered_type": "module"
+    }
+  ],
+  "local_resources": [
+    {
+      "ha_config_path": "www/home-flex-redirect.js",
+      "repo_path": "home-flex/resources/local/home-flex-redirect.js",
+      "registered_url": "/local/home-flex-redirect.js?v=1.0.0"
+    },
+    {
+      "ha_config_path": "www/home-flex-ring.js",
+      "repo_path": "home-flex/resources/local/home-flex-ring.js",
+      "registered_url": "/local/home-flex-ring.js?v=1.3.0"
+    }
+  ],
+  "registered_resources": [
+    {
+      "id": "1d6e6094a34b44828123567793704064",
+      "type": "module",
+      "url": "/hacsfiles/swipe-card/swipe-card.js?hacstag=192732887500"
+    },
+    {
+      "id": "cea0386c597249e69715bffae164db05",
+      "type": "module",
+      "url": "/hacsfiles/simple-thermostat/simple-thermostat.js?hacstag=158654878250"
+    },
+    {
+      "id": "cb40ed92a6aa42a0861e3533fd3326d3",
+      "type": "module",
+      "url": "/hacsfiles/vertical-stack-in-card/vertical-stack-in-card.js?hacstag=142051833114"
+    },
+    {
+      "id": "cd2ce9aac1844f7fba01d7c4119abb43",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-fold-entity-row/fold-entity-row.js?hacstag=150781994232"
+    },
+    {
+      "id": "c93bc3cd9c6f4dd7b2b28756d7b500f6",
+      "type": "module",
+      "url": "/hacsfiles/mini-graph-card/mini-graph-card-bundle.js?hacstag=1512800620130"
+    },
+    {
+      "id": "7386d84564384b5d9bd7e3989136914b",
+      "type": "module",
+      "url": "/hacsfiles/apexcharts-card/apexcharts-card.js?hacstag=331701152223"
+    },
+    {
+      "id": "901ebfdad9204afe903c0cc6c3f81e4f",
+      "type": "module",
+      "url": "/hacsfiles/kiosk-mode/kiosk-mode.js?hacstag=4973191281500"
+    },
+    {
+      "id": "1039edb6664a4bae948950222e77ef95",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-mushroom/mushroom.js?hacstag=444350375523"
+    },
+    {
+      "id": "ae2e01fabd3841439b3609610892b65c",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-big-slider-card/big-slider-card.js?hacstag=332589148129"
+    },
+    {
+      "id": "4c992eab15e84930ada9fdd1ee6ba400",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-layout-card/layout-card.js?hacstag=156434866247"
+    },
+    {
+      "id": "a16901ddf58d459f8693988d1fb24d55",
+      "type": "module",
+      "url": "/hacsfiles/scheduler-card/scheduler-card.js?hacstag=2862701574019"
+    },
+    {
+      "id": "03a2baa54f7b4c8380590d2d57197f42",
+      "type": "module",
+      "url": "/hacsfiles/mini-climate-card/mini-climate-card-bundle.js?hacstag=268163975340"
+    },
+    {
+      "id": "571a52c27106445abac3a556649f0ef6",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-card-mod/card-mod.js?hacstag=190927524421"
+    },
+    {
+      "id": "23549cad5f174a88b5fe43738f77e534",
+      "type": "module",
+      "url": "/hacsfiles/mini-media-player/mini-media-player-bundle.js?hacstag=14852083811612"
+    },
+    {
+      "id": "f15f04f0de2c4bd3af007cd0be1761e4",
+      "type": "module",
+      "url": "/hacsfiles/weather-card/weather-card.js?hacstag=192732636150"
+    },
+    {
+      "id": "874fbff5172c42a5953f1bd46233e205",
+      "type": "module",
+      "url": "/hacsfiles/my-cards/my-cards.js?hacstag=399108901231"
+    },
+    {
+      "id": "86fc6e1a183a40e2ba889ddbfe6ab592",
+      "type": "module",
+      "url": "/hacsfiles/power-flow-card-plus/power-flow-card-plus.js?hacstag=618081815037"
+    },
+    {
+      "id": "8d04d58f62a543c18b303a142578f794",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-thermostat-card/main.js?hacstag=237887092140"
+    },
+    {
+      "id": "3e4270b313044a178eacf8d12e8e1866",
+      "type": "module",
+      "url": "/hacsfiles/clock-weather-card/clock-weather-card.js?hacstag=522634019300"
+    },
+    {
+      "id": "55c2e23f7562453f9a5ba0777558173d",
+      "type": "module",
+      "url": "/hacsfiles/pollenprognos-card/pollenprognos-card.js?hacstag=632590573440"
+    },
+    {
+      "id": "8ff5cd14ac4742f98708377bcc6987df",
+      "type": "module",
+      "url": "/hacsfiles/circular-timer-card/circular-timer-card.js?hacstag=691458765010"
+    },
+    {
+      "id": "e174e0fa62ad4b2785eb9d4265d8987e",
+      "type": "module",
+      "url": "/hacsfiles/ha-card-weather-conditions/ha-card-weather-conditions.js?hacstag=260940136311"
+    },
+    {
+      "id": "50ff8ad0b0754d32ae02d583fcb873f5",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-auto-entities/auto-entities.js?hacstag=1677445841161"
+    },
+    {
+      "id": "ce5e82787b474641998fb4454e2874d7",
+      "type": "module",
+      "url": "/hacsfiles/atomic-calendar-revive/atomic-calendar-revive.js?hacstag=2465497471031"
+    },
+    {
+      "id": "6d4796f634354c6b855a52d1d69cafcb",
+      "type": "module",
+      "url": "/hacsfiles/swipe-glance-card/swipe-glance-card.js?hacstag=23666403303"
+    },
+    {
+      "id": "3d8359c6bf4b4cdba79725594fd01bcf",
+      "type": "module",
+      "url": "/hacsfiles/decluttering-card/decluttering-card.js?hacstag=188686483100"
+    },
+    {
+      "id": "013a9d2409534818afd1b6c317ab72b7",
+      "type": "module",
+      "url": "/local/swipe-glance-card.js"
+    },
+    {
+      "id": "76d4bb180c5f426cbdf340d6923b2149",
+      "type": "module",
+      "url": "/hacsfiles/light-entity-card/light-entity-card.js?hacstag=168744428641"
+    },
+    {
+      "id": "a473e1761f9c40069daf5ef48ea2a213",
+      "type": "module",
+      "url": "/hacsfiles/simple-weather-card/simple-weather-card-bundle.js?hacstag=172998062085"
+    },
+    {
+      "id": "f6297c384a0e446f82498ceb96cf4941",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-state-switch/state-switch.js?hacstag=158756598196"
+    },
+    {
+      "id": "7404d58060eb45eabf1cefff18a651f7",
+      "type": "module",
+      "url": "/hacsfiles/button-card/button-card.js?hacstag=146194325701"
+    },
+    {
+      "id": "c37f7842f69649bcb9975cde8e138a0c",
+      "type": "module",
+      "url": "/browser_mod.js?automatically-added&3.4.0"
+    },
+    {
+      "id": "09f91551b9fa408f8677a9257fc64e93",
+      "type": "module",
+      "url": "/hacsfiles/hassio-trash-card/trashcard.js?hacstag=678764124247"
+    },
+    {
+      "id": "cb84aa51205940688e93bbc85e8e4813",
+      "type": "module",
+      "url": "/hacsfiles/custom-brand-icons/custom-brand-icons.js?hacstag=3668620312026102"
+    },
+    {
+      "id": "df763ba6118445bdac448d2ee36ab217",
+      "type": "module",
+      "url": "/hacsfiles/ha-tdv-bar/ha-tdv-bar.js?hacstag=708527086207"
+    },
+    {
+      "id": "85658c178da24dd1a0b978884c07792b",
+      "type": "module",
+      "url": "/local/icloud3/icloud3-event-log-card.js"
+    },
+    {
+      "id": "2d74750aae9544458e1dc4dda78ad20d",
+      "type": "module",
+      "url": "/hacsfiles/stack-in-card/stack-in-card.js?hacstag=248954055020"
+    },
+    {
+      "id": "1595bc6462724cf88b0d9205ed5281c3",
+      "type": "module",
+      "url": "/hacsfiles/better-thermostat-ui-card/better-thermostat-ui-card.js?hacstag=439367892330"
+    },
+    {
+      "id": "e6c7df6e10e04ac28779c8a0a19a8b12",
+      "type": "module",
+      "url": "/hacsfiles/surveillance-card/surveillance-card.js?hacstag=147764937007"
+    },
+    {
+      "id": "6232c6c4242d4fa38fec0599c39e2529",
+      "type": "module",
+      "url": "/hacsfiles/Bubble-Card/bubble-card.js?hacstag=680112919342"
+    },
+    {
+      "id": "fa8395eaf41e4add9646ed49d70e06f0",
+      "type": "module",
+      "url": "/hacsfiles/banner-card/banner-card.js?hacstag=1867657040130"
+    },
+    {
+      "id": "3e0067cf42be4a338769223a6596eca7",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-rpi-monitor-card/rpi-monitor-card.js?hacstag=281214271142"
+    },
+    {
+      "id": "3a7524ed0b564a42a03b791c9230375f",
+      "type": "module",
+      "url": "/hacsfiles/hass-hue-icons/hass-hue-icons.js?hacstag=3844345221253"
+    },
+    {
+      "id": "248ab14e566943d384d9dd7090004fa2",
+      "type": "module",
+      "url": "/hacsfiles/restriction-card/restriction-card.js?hacstag=2156334041219"
+    },
+    {
+      "id": "bafe33182e434d07afd3041e56730712",
+      "type": "module",
+      "url": "/hacsfiles/custom-icons/custom-icons.js?hacstag=491465538037"
+    },
+    {
+      "id": "69f29e824d76438c825bfe67ca5a41c6",
+      "type": "module",
+      "url": "/hacsfiles/maxi-media-player/maxi-media-player.js?hacstag=7700729541085"
+    },
+    {
+      "id": "fc3bb31ab13e480dbad7234851b7d497",
+      "type": "module",
+      "url": "/hacsfiles/week-planner-card/week-planner-card.js?hacstag=7717287661141"
+    },
+    {
+      "id": "eb88dcf06e3f46a9974bb49dccd4452b",
+      "type": "module",
+      "url": "/hacsfiles/service-call-tile-feature/custom-features-row.min.js?hacstag=698501153434"
+    },
+    {
+      "id": "dfe2974a5d8b4713be36fc01c1c90a55",
+      "type": "module",
+      "url": "/hacsfiles/frigate-hass-card/frigate-hass-card.js?hacstag=394082552651"
+    },
+    {
+      "id": "8b319db685fe4b039d769cf22645f276",
+      "type": "module",
+      "url": "/hacsfiles/ha-sankey-chart/ha-sankey-chart.js?hacstag=455846088644"
+    },
+    {
+      "id": "2f78587f7acf4f94b97799ae65878e90",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-multiple-entity-row/multiple-entity-row.js?hacstag=1789210374131"
+    },
+    {
+      "id": "226d534953a54366a94fc613f2b10ab0",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-wallpanel/wallpanel.js?hacstag=3095064164680"
+    },
+    {
+      "id": "c926c5cd023f44c1b703ba6221589e85",
+      "type": "module",
+      "url": "/hacsfiles/purifier-card/purifier-card.js?hacstag=274738925280"
+    },
+    {
+      "id": "0b77ad16ab78421f8696004150c12913",
+      "type": "module",
+      "url": "/hacsfiles/advanced-camera-card/advanced-camera-card.js?hacstag=394082552810"
+    },
+    {
+      "id": "adaa4c791e3f43bfbb050f2756a3fc2c",
+      "type": "module",
+      "url": "/hacsfiles/slide-confirm/slide-confirm.js?hacstag=788499425101"
+    },
+    {
+      "id": "080c927f99a741958c69af3aef6e5924",
+      "type": "module",
+      "url": "/hacsfiles/battery-state-card/battery-state-card.js?hacstag=256292682420"
+    },
+    {
+      "id": "4ec389ed778c433ca1191fb71f6e2988",
+      "type": "module",
+      "url": "/hacsfiles/room-summary-card/room-summary-card.js?hacstag=919209567250"
+    },
+    {
+      "id": "8328114fe98343fca0ecda67e7eb0060",
+      "type": "module",
+      "url": "/hacsfiles/air-visual-card/air-visual-card.js?hacstag=157674859205"
+    },
+    {
+      "id": "49f146301d7f445783eb36e1d988ec39",
+      "type": "module",
+      "url": "/webrtc/webrtc-camera.js?v=v3.6.1"
+    },
+    {
+      "id": "83eb3c72bd1c4c12b2e6a72b233e243c",
+      "type": "module",
+      "url": "/hacsfiles/streamline-card/streamline-card.js?hacstag=839495072022"
+    },
+    {
+      "id": "8ba4c902c691496fa7f595a5ae258a75",
+      "type": "module",
+      "url": "/hacsfiles/Ultra-Vehicle-Card/ultra-vehicle-card.js?hacstag=833206795300"
+    },
+    {
+      "id": "0280d52470ed40e4ba3ad8ae6fa42d0d",
+      "type": "module",
+      "url": "/hacsfiles/calendar-card-pro/calendar-card-pro.js?hacstag=939311749420"
+    },
+    {
+      "id": "6fd4430a85b84458a39938039b53c0ab",
+      "type": "module",
+      "url": "/hacsfiles/custom-card-features/custom-card-features.min.js?hacstag=6985011534112"
+    },
+    {
+      "id": "011c26e01d034979bf3d5157d40aab74",
+      "type": "module",
+      "url": "/hacsfiles/vehicle-status-card/vehicle-status-card.js?hacstag=8593716631261"
+    },
+    {
+      "id": "811224337f874b39877139a5a67867f1",
+      "type": "module",
+      "url": "/hacsfiles/student-schedule-card/student-schedule-card.js?hacstag=998301001101"
+    },
+    {
+      "id": "9166ef859f034a2992fc849b25f5bd31",
+      "type": "module",
+      "url": "/hacsfiles/mass-player-card/mass-player-card.js?hacstag=1043277514280"
+    },
+    {
+      "id": "09060117fec74eacb15213a0bf59ec44",
+      "type": "module",
+      "url": "/hacsfiles/yet-another-media-player/yet-another-media-player.js?hacstag=9991772982026101"
+    },
+    {
+      "id": "f063b77387594a2fbe894ab82ae2f4ca",
+      "type": "module",
+      "url": "/hacsfiles/flex-cells-card/flex-cells-card.js?hacstag=10361836470300"
+    },
+    {
+      "id": "b8442aa5bd894b0c83e281e24d33cc43",
+      "type": "module",
+      "url": "/hacsfiles/unifi-device-card/unifi-device-card.js?hacstag=1201491709102"
+    },
+    {
+      "id": "f33f0f2e23c14c129e5af2202466535e",
+      "type": "module",
+      "url": "/unifi-network-map/unifi-network-map.js?v=0.5.10-1787742808"
+    },
+    {
+      "id": "92e941674f9d4f9180b27f6c6c583b79",
+      "type": "module",
+      "url": "/hacsfiles/status-card/status-card.js?hacstag=878557286333"
+    },
+    {
+      "id": "eda67499f03a4b698d8d9e0b89da326e",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-entity-progress-card/entity-progress-card.js?hacstag=908868522163"
+    },
+    {
+      "id": "3ea1111461254e68a61f973cb26e5e49",
+      "type": "module",
+      "url": "/hacsfiles/lovelace-expander-card/expander-card.js?hacstag=677140532735"
+    },
+    {
+      "id": "49d6e1253ba246fda9e03c8654c593c4",
+      "type": "module",
+      "url": "/hacsfiles/Ultra-Card/ultra-card.js?hacstag=10182301743141"
+    },
+    {
+      "id": "88e28f49eec74f6f8bb7539a6c959e5d",
+      "type": "module",
+      "url": "/hacsfiles/raptor-todo-hub-card/raptor-todo-hub-card.js?hacstag=1113989557012"
+    },
+    {
+      "id": "b9ccf9afe93a485b8895c3f28e6261e4",
+      "type": "module",
+      "url": "/hacsfiles/todo-swipe-card/todo-swipe-card.js?hacstag=973541248360"
+    },
+    {
+      "id": "68fb457232654635ab8e627a90ff2441",
+      "type": "module",
+      "url": "/hacsfiles/ha-shopping-list-improved/ha-shopping-list-improved.js?hacstag=1079747570330"
+    },
+    {
+      "id": "488aa9e2c1fd415ea8f9796daeb43b52",
+      "type": "module",
+      "url": "/hacsfiles/piotras-smart-button/piotras-smart-button-loader.js?hacstag=1193738763300"
+    },
+    {
+      "id": "2f7d6b7d3f244346b55fcbd7cf129a98",
+      "type": "module",
+      "url": "/hacsfiles/crow-media-player-card/crow-media-player-card.js?hacstag=1176852604408"
+    },
+    {
+      "id": "564893eff9d24cf6acf2091d0f3c3fb5",
+      "type": "module",
+      "url": "/hacsfiles/radar-wise/radarwise-card.js?hacstag=12667584550823"
+    },
+    {
+      "id": "b5ffa370bd68483ca6f888e8d06fc547",
+      "type": "module",
+      "url": "/hacsfiles/config-template-card/config-template-card.js?hacstag=172177543136"
+    },
+    {
+      "id": "104431178db64243af889b7059a0351f",
+      "type": "module",
+      "url": "/local/haushaltsplan-card.js?v=2.2.0"
+    },
+    {
+      "id": "f23dd4f01f81467087b93bfef3941f61",
+      "type": "module",
+      "url": "/hacsfiles/homeii-music-flow/homeii-music-flow.js?hacstag=1221938616602"
+    },
+    {
+      "id": "10502695bd5644e3ae671622f4444312",
+      "type": "module",
+      "url": "[inline]"
+    },
+    {
+      "id": "a908a0897b1841cb85d7e50c0e5efd92",
+      "type": "module",
+      "url": "/unifi_insights/topology-card.js?v=2026.10.1-4ccdc6db"
+    },
+    {
+      "id": "f8aee7910a0047dd8dc2bd035d2a7923",
+      "type": "module",
+      "url": "[inline]"
+    },
+    {
+      "id": "38f320b207b54dbf801abbde1b7806e9",
+      "type": "module",
+      "url": "/hacsfiles/wm_animated_ha_card/washing-machine-card.js?hacstag=1342630269140"
+    },
+    {
+      "id": "e5a34331a4464683a4c6cb7b8879748d",
+      "type": "module",
+      "url": "/unifi_insights/site-health-card.js?v=2026.10.1-93069906"
+    },
+    {
+      "id": "92ed6c6112024f1da80f212b56d6b45d",
+      "type": "module",
+      "url": "/unifi_insights/internet-activity-card.js?v=2026.10.1-9603419c"
+    },
+    {
+      "id": "d89f27adb3a743acb09eb6003f28890c",
+      "type": "module",
+      "url": "/unifi_insights/performance-card.js?v=2026.10.1-9eee0094"
+    },
+    {
+      "id": "65c707356afa47ddb78088ad8362421a",
+      "type": "module",
+      "url": "/unifi_insights/protect-status-card.js?v=2026.10.1-78b102c3"
+    },
+    {
+      "id": "37f912c9eeb94acabb94e025b33bc842",
+      "type": "module",
+      "url": "/unifi_insights/timeline-card.js?v=2026.10.1-4063215e"
+    },
+    {
+      "id": "a5035d5ed59149338632c1610c65e6d6",
+      "type": "module",
+      "url": "/spotify_flex/spotify-flex-card.js?v=1.0.0"
+    },
+    {
+      "id": "51dff2418a1d4750b7ffbd53802a3f4e",
+      "type": "module",
+      "url": "/hacsfiles/ha-appliance-electromenager-cards/ha-appliance-electromenager-cards.js?hacstag=14171073611230"
+    },
+    {
+      "id": "ad47059b69e24fca9a62571a1bc8d72a",
+      "type": "module",
+      "url": "/hacsfiles/spotify-flex-flow-card/spotify-flex-flow-card.js?hacstag=14222001810928&v=2.8.1"
+    },
+    {
+      "id": "ecc217be4be649709372706fe2026ad7",
+      "type": "module",
+      "url": "[inline]"
+    },
+    {
+      "id": "b49f4fc266804eeb894b7b8e4f506b28",
+      "type": "module",
+      "url": "/delivery/delivery-card.js?v=0.13.3"
+    },
+    {
+      "id": "b618ace910ae4d48a8237120c0e9b0f8",
+      "type": "module",
+      "url": "/local/home-flex-redirect.js?v=1.0.0"
+    },
+    {
+      "id": "c2db17d7b41d4f66a62ba931d1a57027",
+      "type": "module",
+      "url": "/local/home-flex-ring.js?v=1.3.0"
+    },
+    {
+      "id": "2bc6869490a442a18b0361e7ec0f74d4",
+      "type": "module",
+      "url": "[inline]"
+    },
+    {
+      "id": "cd2321c8992e49f28b980b2323459467",
+      "type": "module",
+      "url": "[inline]"
+    },
+    {
+      "id": "e7eed4955a74477fb6e43647cc0821de",
+      "type": "module",
+      "url": "[inline]"
+    }
+  ]
+}

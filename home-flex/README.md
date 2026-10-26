@@ -1,0 +1,36 @@
+# Home Flex – Baseline v1
+
+**Stand:** 26.10.2026 · **Home Assistant:** Dashboard `dashboard-home-flex` (Storage-Modus) · **15 Ansichten**
+
+Diese Dateien bilden den zum Stichtag über die Home-Assistant-API eingelesenen Stand des Dashboards **Home Flex** ab. Sie sind die unveränderte Ausgangsbasis für zukünftige Designarbeiten. Es wurde **nichts in der laufenden HA-Instanz geändert**. GitHub und Home Assistant synchronisieren sich nicht automatisch.
+
+## Dateien
+
+| Pfad | Zweck |
+| --- | --- |
+| `dashboard.json` | Vollständiger Lovelace-Konfigurations-Export aller 15 Ansichten, **maßgebliche Dashboard-Baseline** |
+| `resources/inline/` | Fünf bislang nicht versionierte Inline-JavaScript-Module: Lyrics, Temperatur-Slider, Einkauf, System-Button, Preis-Karte |
+| `dialogs/home-flex-neumorphic-dialogs.js` | Bereits zuvor versioniertes sechstes Inline-Modul; beim Export exakt mit Home Assistant verglichen |
+| `resources/local/` | JavaScript-Dateien aus `www/` für die Geräteumleitung und animierten Hintergrund |
+| `resources/manifest.json` | Ansichten, benutzte Custom-Kartentypen, registrierte Inline-/lokale Quellen sowie Metadaten aller 102 instanzweit eingetragenen Ressourcen |
+
+## Benutzung für Designänderungen
+
+1. Die bestehende `dashboard.json` vor Änderungen als Ausgangsbasis lesen; keinen automatisch generierten Ersatz verwenden.
+2. Änderungen an Karten, Ansichten oder CSS isoliert planen, mit Diff prüfen und anschließend in Home Assistant separat freigeben und einspielen.
+3. Inline-Module als **Quelltext** in Git weiterentwickeln. Eine geänderte GitHub-Datei aktualisiert die Live-Ressource in Home Assistant **nicht**.
+4. Nach einer bewussten HA-Aktualisierung Dashboard-Konfiguration und betroffene Ressource erneut exportieren und vergleichen.
+5. `main` bleibt unverändert, bis ein Pull Request ausdrücklich gemergt wird.
+
+## Grenzen und Abhängigkeiten
+
+- Die Ressourcenliste im Manifest ist **instanzweit**; nicht jede Ressource wird in Home Flex eingesetzt. Die 28 Custom-Kartentypen im Dashboard sind gesondert verzeichnet.
+- HACS-/Drittanbieter-Dateien, Integrationscode, Bilder aus `/api/image/` und andere von Home Assistant bereitgestellte Laufzeitdaten werden **nicht** dupliziert. Ihre Verfügbarkeit wird beim Einspielen vorausgesetzt.
+- Die lokale Dateizuordnung lautet z. B. `resources/local/home-flex-ring.js` → `config/www/home-flex-ring.js`; die Registrierung erfolgt separat in der Instanz.
+- Es sind **keine Zugangsdaten** vorgesehen. Vor jedem künftigen Commit auf Tokens, Passwörter und personenbezogene Informationen prüfen.
+- Eine echte optische Prüfung der Desktop-, iPad- und iPhone-Darstellung steht noch aus. Das Dashboard wurde nicht in Home Assistant zurückgeschrieben.
+- Die Unterseite `system` ist in dieser Baseline leer; das System-Popup wird über ein separates JavaScript-Modul erzeugt.
+
+## Wiederherstellung
+
+Dieser Export ist ein **Quellstand**, kein vollständiges Home-Assistant-Backup. Für eine Wiederherstellung müssen die Lovelace-Konfiguration über die Home-Assistant-Oberfläche bzw. deren API, die Custom-Ressourcen sowie Drittanbieter-Abhängigkeiten separat eingerichtet werden. Die internen `.storage`-Dateien niemals direkt überschreiben.
