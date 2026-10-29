@@ -1,4 +1,4 @@
-/* Home Flex — fixed System button. Version 1.1.1 (32×32 px, gleich groß wie der Schoner-Knopf) */
+/* Home Flex — fixed System button. Version 1.1.2 (32×32 px, gleich groß wie der Schoner-Knopf; 8 px unter der Kopfleiste, mittig zur Reiterzeile) */
 (() => {
   const KEY = "__homeFlexSystemButtonV1";
   if (window[KEY]) { window[KEY](); return; }
@@ -18,7 +18,7 @@
     button.setAttribute("aria-label", "Home Assistant Systemstatus");
     button.title = "Systemstatus öffnen · lange drücken: Systemseite";
     button.style.cssText = [
-      "position:fixed", "top:calc(var(--header-height, 56px) + 12px)", "right:12px", "width:32px", "height:32px",
+      "position:fixed", "top:calc(var(--header-height, 56px) + 8px)", "right:12px", "width:32px", "height:32px",
       "min-width:32px", "min-height:32px", "border-radius:50%", "padding:0",
       "background:#e9edf1", "border:1px solid rgba(255,255,255,.7)",
       "box-shadow:-4px -4px 8px #ffffff,4px 4px 8px #c6cbd1",
