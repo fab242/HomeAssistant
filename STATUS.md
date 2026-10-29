@@ -32,3 +32,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Verhalten: Start nach einstellbarer Ruhezeit (Standard 10 Min., 0 = aus, pro Gerät im Browser gespeichert, Einstellung über Mond-Knopf unten links); zeigt den aktuellen Hintergrund (animierter Ring + konfigurierte Hintergrundfarbe); läuft **nicht auf dem Handy** (kürzere Bildschirmseite < 600 px) und nur unter `/dashboard-home-flex`; erste Berührung beendet ihn, ohne darunterliegende Kacheln auszulösen.
 - Geprüft: JavaScript-Syntax und Logiktests mit Attrappen (Startzeit, Zurücksetzen bei Aktivität, Handy-Sperre, Aus, Standardwert, Wecken).
 - **Nicht geprüft:** Verhalten im echten Browser/Dashboard. **Nichts in der laufenden HA-Instanz geändert**; Ressource nicht kopiert oder registriert.
+
+## Home Flex – Bildschirmschoner live und Abdunkeln (29.10.2026)
+- **In der laufenden HA-Instanz eingespielt (nach Freigabe, per HA-MCP):** `www/home-flex-ring.js` v1.4.0 (9505 Byte) und `www/home-flex-screensaver.js` v1.0.0 (8491 Byte), Größen mit `main` identisch. Ring-Ressource `c2db17d7…` auf `/local/home-flex-ring.js?v=1.4.0` umgestellt, Schoner als `/local/home-flex-screensaver.js?v=1.0.0` neu registriert (Ressourcen jetzt 103, vorher 102). Sicherung der alten Ring-Datei: `www/home-flex-ring.v1.3.0.bak.js`. Dashboard-Konfiguration und andere Ressourcen unverändert; kein HA-Neustart.
+- **Nicht geprüft:** Verhalten im echten Browser (Dashboard vollständig neu laden nötig). Der Hauptzweig `main` enthält Schoner v1.0.0; Schoner v1.1.0 (Abdunkeln) ist nur in dem zugehörigen PR und **nicht** in HA.
+- Neu im PR: Schoner v1.1.0 – nach 2 Minuten Schoner zusätzlich abdunkeln (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät). Logiktests mit Attrappen bestanden.

@@ -35,6 +35,8 @@ Diese Dateien bilden den zum Stichtag über die Home-Assistant-API eingelesenen 
 
 Dieser Export ist ein **Quellstand**, kein vollständiges Home-Assistant-Backup. Für eine Wiederherstellung müssen die Lovelace-Konfiguration über die Home-Assistant-Oberfläche bzw. deren API, die Custom-Ressourcen sowie Drittanbieter-Abhängigkeiten separat eingerichtet werden. Die internen `.storage`-Dateien niemals direkt überschreiben.
 
-## Bildschirmschoner (Vorschlag, noch nicht in HA)
+## Bildschirmschoner (in HA eingespielt am 29.10.2026)
 
 `resources/local/home-flex-screensaver.js` (v1.0.0) braucht `home-flex-ring.js` ab v1.4.0. Einspielen in HA erfolgt getrennt und nur nach Freigabe: beide Dateien nach `www/`, Ressourcen mit neuer Versionsnummer registrieren, Dashboard neu laden. Einstellung pro Gerät über den Mond-Knopf unten links (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
+
+**v1.1.0 (Abdunkeln):** nach 2 Minuten Schoner dunkelt eine schwarze Überlagerung ab (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät im selben Einstellfeld). Nur im PR/Repo, bis es separat in HA eingespielt wird.
