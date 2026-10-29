@@ -37,3 +37,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - **In der laufenden HA-Instanz eingespielt (nach Freigabe, per HA-MCP):** `www/home-flex-ring.js` v1.4.0 (9505 Byte) und `www/home-flex-screensaver.js` v1.0.0 (8491 Byte), Größen mit `main` identisch. Ring-Ressource `c2db17d7…` auf `/local/home-flex-ring.js?v=1.4.0` umgestellt, Schoner als `/local/home-flex-screensaver.js?v=1.0.0` neu registriert (Ressourcen jetzt 103, vorher 102). Sicherung der alten Ring-Datei: `www/home-flex-ring.v1.3.0.bak.js`. Dashboard-Konfiguration und andere Ressourcen unverändert; kein HA-Neustart.
 - **Nicht geprüft:** Verhalten im echten Browser (Dashboard vollständig neu laden nötig). Der Hauptzweig `main` enthält Schoner v1.0.0; Schoner v1.1.0 (Abdunkeln) ist nur in dem zugehörigen PR und **nicht** in HA.
 - Neu im PR: Schoner v1.1.0 – nach 2 Minuten Schoner zusätzlich abdunkeln (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät). Logiktests mit Attrappen bestanden.
+
+## Home Flex – Schoner v1.1.1: Mond-Knopf in der Kopfleiste (29.10.2026)
+- Auf Nutzerwunsch (Überlagerung mit einem anderen Knopf unten links): Mond-Knopf nun in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (Erkennung über Symbol-Pfad bzw. Beschriftung). Rückfall: fest oben rechts links neben dem System-Knopf. Einstellfeld öffnet unter dem Knopf.
+- Behoben: Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (v1.0.0/v1.1.0).
+- Logiktests mit Attrappen bestanden (Kopfleiste gefunden, Rückfall, Feld offen/zu, Handy ohne Knopf). **Nicht** im echten Browser geprüft; Kopfleisten-Aufbau von Home Assistant ist ein Innenaufbau und kann sich ändern.
