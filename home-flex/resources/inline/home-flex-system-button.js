@@ -1,4 +1,4 @@
-/* Home Flex — fixed System button. Version 1.1.0 */
+/* Home Flex — fixed System button. Version 1.1.1 (32×32 px, gleich groß wie der Schoner-Knopf) */
 (() => {
   const KEY = "__homeFlexSystemButtonV1";
   if (window[KEY]) { window[KEY](); return; }
@@ -18,8 +18,8 @@
     button.setAttribute("aria-label", "Home Assistant Systemstatus");
     button.title = "Systemstatus öffnen · lange drücken: Systemseite";
     button.style.cssText = [
-      "position:fixed", "top:calc(var(--header-height, 56px) + 12px)", "right:12px", "width:40px", "height:40px",
-      "min-width:40px", "min-height:40px", "border-radius:50%", "padding:0",
+      "position:fixed", "top:calc(var(--header-height, 56px) + 12px)", "right:12px", "width:32px", "height:32px",
+      "min-width:32px", "min-height:32px", "border-radius:50%", "padding:0",
       "background:#e9edf1", "border:1px solid rgba(255,255,255,.7)",
       "box-shadow:-4px -4px 8px #ffffff,4px 4px 8px #c6cbd1",
       "display:flex", "align-items:center", "justify-content:center",
@@ -28,7 +28,7 @@
     ].join(";") + ";";
     const glyph = document.createElement("ha-icon");
     glyph.setAttribute("icon", "mdi:server-network");
-    glyph.style.cssText = "width:20px;height:20px;--mdc-icon-size:20px;color:#566c66;";
+    glyph.style.cssText = "width:16px;height:16px;--mdc-icon-size:16px;color:#566c66;";
     button.appendChild(glyph);
     button.addEventListener("click", (event) => {
       event.stopPropagation();
