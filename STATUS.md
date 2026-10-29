@@ -42,3 +42,7 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Auf Nutzerwunsch (Überlagerung mit einem anderen Knopf unten links): Mond-Knopf nun in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (Erkennung über Symbol-Pfad bzw. Beschriftung). Rückfall: fest oben rechts links neben dem System-Knopf. Einstellfeld öffnet unter dem Knopf.
 - Behoben: Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (v1.0.0/v1.1.0).
 - Logiktests mit Attrappen bestanden (Kopfleiste gefunden, Rückfall, Feld offen/zu, Handy ohne Knopf). **Nicht** im echten Browser geprüft; Kopfleisten-Aufbau von Home Assistant ist ein Innenaufbau und kann sich ändern.
+
+## Home Flex – Schoner v1.1.2: Mond-Knopf bleibt stehen (29.10.2026)
+- Meldung des Nutzers: Knopf in der Kopfleiste verschwand nach wenigen Sekunden. Vermutete Ursache (nicht im Browser bestätigt): Home Assistant baut die Kopfleiste neu auf und verwirft das eingefügte Element; das 5-s-Intervall setzte es erst verzögert zurück.
+- Änderung: MutationObserver auf der Kopfleiste setzt denselben Knopf sofort wieder ein (Einstellfeld bleibt offen); Wechsel in den Rückfall (fest oben rechts) erst nach 10 s ohne „+“. Logiktests mit Attrappen bestanden, **nicht** im echten Browser geprüft.
