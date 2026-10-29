@@ -1,9 +1,10 @@
-/* Home Flex: Bildschirmschoner v1.0.0
+/* Home Flex: Bildschirmschoner v1.1.0
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
      vollflächig mit dem gerade konfigurierten Hintergrund. Ohne Ring nur die Hintergrundfarbe.
    - Berührung, Klick, Taste oder Mausbewegung beendet ihn; diese erste Eingabe löst nichts darunter aus.
+   - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: kleiner Mond-Knopf unten links (nur auf Tablet/PC). */
 (() => {
   const KEY = "__homeFlexScreensaverV1";
@@ -12,6 +13,10 @@
 
   const BASE = "/dashboard-home-flex";
   const STORE = "homeFlexScreensaverMinutes";
+  const STORE_DIM = "homeFlexScreensaverDim";            // Helligkeit in %, 100 = nicht abdunkeln
+  const DIM_AFTER_MS = 2 * 60000;
+  const DIM_LEVELS = [100, 60, 35];
+  const DEFAULT_DIM = 35;
   const DEFAULT_MIN = 10;
   const PRESETS = [1, 2, 5, 10, 15, 30, 60];
   const MAX_MIN = 240;
@@ -30,7 +35,20 @@
   };
   const writeMin = (n) => { try { localStorage.setItem(STORE, String(n)); } catch (_) { /* Speicher gesperrt: gilt nur bis zum Neuladen */ } };
 
+  const readDim = () => {
+    try {
+      const raw = localStorage.getItem(STORE_DIM);
+      if (raw === null) return DEFAULT_DIM;
+      const n = Number(raw);
+      return DIM_LEVELS.includes(n) ? n : DEFAULT_DIM;
+    } catch (_) { return DEFAULT_DIM; }
+  };
+  const writeDim = (n) => { try { localStorage.setItem(STORE_DIM, String(n)); } catch (_) { /* Speicher gesperrt */ } };
+
   let minutes = readMin();
+  let dimPct = readDim();
+  let startedAt = 0;
+  let dimEl = null;
   let lastActivity = Date.now();
   let active = false;
   let fallback = null;
@@ -49,6 +67,7 @@
       document.body.appendChild(fallback);
     }
     active = true;
+    startedAt = Date.now();
     if (button) button.style.display = "none";
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
     mx = null; my = null;
@@ -62,6 +81,7 @@
     window.removeEventListener("pointermove", wakeMove, true);
     try { window.homeFlexRing && window.homeFlexRing.setFullscreen(false); } catch (_) { /* Ring schon entfernt */ }
     if (fallback) { fallback.remove(); fallback = null; }
+    if (dimEl) { dimEl.remove(); dimEl = null; }
     lastActivity = Date.now();
     updateButton();
   };
@@ -81,7 +101,14 @@
   setInterval(() => {
     if (active) {
       // Dashboard verlassen oder Ring verschwunden: Schoner beenden
-      if (!enabledHere()) stop();
+      if (!enabledHere()) { stop(); return; }
+      // nach 2 Minuten Schoner zusätzlich abdunkeln (Schutz vor Einbrennen)
+      if (dimPct < 100 && !dimEl && Date.now() - startedAt >= DIM_AFTER_MS) {
+        dimEl = document.createElement("div");
+        dimEl.style.cssText = `position:fixed;inset:0;z-index:2147483001;pointer-events:none;background:#000;opacity:0;transition:opacity 4s ease;`;
+        document.body.appendChild(dimEl);
+        requestAnimationFrame(() => { if (dimEl) dimEl.style.opacity = String((100 - dimPct) / 100); });
+      }
       return;
     }
     updateButton();
@@ -128,6 +155,18 @@
     });
     custom.appendChild(inp);
     panel.appendChild(custom);
+    const dimTitle = document.createElement("div");
+    dimTitle.style.cssText = "color:#6f7c78;font-size:12px;margin:12px 0 8px;";
+    dimTitle.textContent = "Abdunkeln nach 2 Min. Schoner (gegen Einbrennen)";
+    panel.appendChild(dimTitle);
+    const dimRow = document.createElement("div");
+    DIM_LEVELS.forEach((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = n === 100 ? "Aus" : n + " %"; b.style.cssText = CHIP(n === dimPct);
+      b.addEventListener("click", () => { dimPct = n; writeDim(n); renderPanel(); });
+      dimRow.appendChild(b);
+    });
+    panel.appendChild(dimRow);
   };
 
   const setMinutes = (n) => { minutes = n; writeMin(n); lastActivity = Date.now(); updateButton(); };

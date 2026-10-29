@@ -11,3 +11,5 @@
 Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergänzen.
 
 | 2026-10-29 | Bildschirmschoner nutzt den vorhandenen Ring-Canvas (vollflächig) statt den Hintergrund nachzubauen; Einstellung pro Gerät per `localStorage`; Handy ausgeschlossen | Zeigt exakt den konfigurierten Hintergrund, keine zweite Animation; Wert pro Gerät gewünscht; Schoner nicht auf dem Handy gewünscht |
+
+| 2026-10-29 | Abdunkeln als eigene schwarze Überlagerung im Schoner statt Änderung am Ring; Standard 35 % nach 2 Minuten | Ring bleibt unverändert (v1.4.0 live); Schutz vor Einbrennen bei Wandtablets; pro Gerät abschaltbar |

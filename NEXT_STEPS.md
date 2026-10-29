@@ -23,3 +23,9 @@
 - [ ] **Separate HA-Freigabe nötig:** `home-flex-ring.js` (v1.4.0) und `home-flex-screensaver.js` nach `www/` kopieren; Ressourcen `/local/home-flex-ring.js?v=1.4.0` aktualisieren und `/local/home-flex-screensaver.js?v=1.0.0` registrieren; Dashboard vollständig neu laden.
 - [ ] Im Browser prüfen: Start nach 1 Min., Ring läuft vollflächig über Seitenmenü und Kopfleiste, Berührung beendet ihn ohne Kachelaktion, Mond-Knopf überdeckt keine Kachel, auf dem Handy erscheint weder Knopf noch Schoner, andere Dashboards unberührt.
 - [ ] Bei OLED-Wandtablets Einbrennen beachten; ggf. später Abdunkeln ergänzen.
+
+## Home Flex – Schoner nach Live-Einspielung (29.10.2026)
+- [x] Ring v1.4.0 und Schoner v1.0.0 in HA eingespielt und Ressourcen registriert (Dateigrößen und Ressourcenliste verifiziert).
+- [ ] Dashboard vollständig neu laden und im Browser prüfen (siehe Testliste oben): Ring über Seitenmenü/Kopfleiste, Wecken ohne Kachelaktion, Mond-Knopf überdeckt nichts, Handy ohne Schoner.
+- [ ] PR „Abdunkeln“ prüfen; Merge nach `main` und Einspielen von Schoner v1.1.0 in HA jeweils nur nach eigener Freigabe.
+- [ ] Rückbau falls nötig: Ressource `/local/home-flex-screensaver.js?v=1.0.0` löschen und Ring-Ressource auf `?v=1.3.0` mit `www/home-flex-ring.v1.3.0.bak.js` zurücksetzen.
