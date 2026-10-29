@@ -37,6 +37,6 @@ Dieser Export ist ein **Quellstand**, kein vollständiges Home-Assistant-Backup.
 
 ## Bildschirmschoner (in HA eingespielt am 29.10.2026)
 
-`resources/local/home-flex-screensaver.js` (v1.2.0) braucht `home-flex-ring.js` ab v1.4.1. Einspielen in HA erfolgt getrennt und nur nach Freigabe: beide Dateien nach `www/`, Ressourcen mit neuer Versionsnummer registrieren, Dashboard neu laden. Einstellung pro Gerät über den Mond-Knopf links neben dem System-Knopf (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
+`resources/local/home-flex-screensaver.js` (v1.2.1) braucht `home-flex-ring.js` ab v1.4.1. Einspielen in HA erfolgt getrennt und nur nach Freigabe: beide Dateien nach `www/`, Ressourcen mit neuer Versionsnummer registrieren, Dashboard neu laden. Einstellung pro Gerät über den Mond-Knopf links neben dem System-Knopf (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
 
 **v1.1.0 (Abdunkeln):** nach 2 Minuten Schoner dunkelt eine schwarze Überlagerung ab (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät im selben Einstellfeld). Seit 29.10.2026 gemergt und in HA eingespielt (aktueller Stand siehe `STATUS.md`).
