@@ -32,3 +32,4 @@
 
 - [ ] Browser: Sitzt der Mond links neben dem System-Knopf, öffnet das Feld darunter, funktionieren Zeit- und Abdunkel-Auswahl, überdeckt nichts? (v1.1.6); „Jetzt starten“ im Einstellfeld startet den Schoner sofort
 - [ ] Browser: Musik-Karte im Schoner bei laufendem Spotify Flex prüfen (Cover, Texte, Zeiten laufen mit, Ausblenden bei Pause) (v1.2.0)
+- [ ] Ring im Takt prüfen, sobald Aligner 1.5.0 und Spotify Flex 1.17.4 live sind (v1.5.0/v1.2.2).

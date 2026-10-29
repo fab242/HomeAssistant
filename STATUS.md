@@ -78,3 +78,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 
 ## Home Flex – Schoner v1.2.1: Musik im Ring ohne Rahmen (29.10.2026)
 - Auf Nutzerwunsch: Musik-Anzeige ohne eigenen Kartenhintergrund/-schatten; Cover mit weichem Neumorph-Schatten statt vertieftem Rand. Größe aus der Ring-Ellipse (rx 0,40 / ry 0,27) berechnet: Cover = 70 % der inneren Ellipsenhöhe minus Textblock (80–360 px), bei Fenstergröße neu. Beispiele: 1920×950 → Cover 247 px, 1024×768 → 178 px.
+
+## Home Flex – Ring v1.5.0 / Schoner v1.2.2: Ring im Takt (29.10.2026)
+- Ring: `setPulse(fn)` – fn() liefert 0…1; Bänder schlagen kurz weiter aus (+45 % Auslenkung, +25 % Breite) und leuchten auf. Kreisen unverändert.
+- Schoner: berechnet den Schlag aus `beat_bpm`/`beat_offset_ms` (Titelposition) und `media_position` des `media_player.spotify_flex_player`; nur bei `beat_confidence` ≥ 0,3 und Wiedergabe, Abklingen 110 ms. Ohne Taktdaten kein Zucken (Standard, Nutzer hat keinen Ersatzpuls gewählt).
+- Benötigt flex-lyrics-aligner 1.5.0 und Spotify Flex 1.17.4 (Taktattribute). Logiktests mit Attrappen bestanden; nicht im Browser mit echtem Takt geprüft.
