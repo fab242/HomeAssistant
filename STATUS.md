@@ -67,3 +67,6 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 ## Home Flex – System-Knopf v1.1.1 / Schoner v1.1.7: Knöpfe kleiner (29.10.2026)
 - Auf Nutzerwunsch: System-Knopf und Mond-Knopf gleich groß, 32×32 px statt 40×40 px (Symbole 16 bzw. 18 px), damit der Mond nicht an den „Auto“-Reiter der Dashboard-Kopfzeile stößt. System-Knopf bleibt rechts verankert; der Mond folgt ihm mit 8 px Abstand.
 - System-Knopf liegt als Inline-Ressource in HA (Quelle `home-flex/resources/inline/home-flex-system-button.js`); nur Größenwerte geändert.
+
+## Home Flex – System-Knopf v1.1.2 / Schoner v1.1.8: Knöpfe 4 px höher (29.10.2026)
+- Auf Nutzerwunsch: beide Knöpfe mittig zwischen schwarzer Kopfleiste und Reiterzeile. System-Knopf jetzt 8 px statt 12 px unter der Kopfleiste (Wert aus Screenshot geschätzt); der Mond folgt automatisch. Ersatzposition des Monds ebenfalls 8 px.
