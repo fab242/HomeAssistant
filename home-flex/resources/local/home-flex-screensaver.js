@@ -1,12 +1,13 @@
-/* Home Flex: Bildschirmschoner v1.1.5
+/* Home Flex: Bildschirmschoner v1.1.6
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
      vollflächig mit dem gerade konfigurierten Hintergrund. Ohne Ring nur die Hintergrundfarbe.
    - Berührung, Klick, Taste oder Mausbewegung beendet ihn; diese erste Eingabe löst nichts darunter aus.
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
-   - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
-     wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
+     ohne System-Knopf sitzt er fest oben rechts.
+   - 1.1.6: Mond-Knopf aus der Kopfleiste genommen und neben den System-Knopf gesetzt (Position aus dessen Lage berechnet); Kopfleisten-Logik entfernt.
    - 1.1.5: Schoner-Hintergrund fest hell (#e9edf1, Dashboard-Weiß), unabhängig vom Theme des Browsers (vorher Theme-Farbe, im Dunkelmodus schwarz). Braucht Ring >= 1.4.1.
    - 1.1.4: Knopf „Jetzt starten“ im Einstellfeld startet den Schoner sofort (auch bei „Aus“); der eigene Klick weckt ihn nicht (300 ms Schonfrist).
    - 1.1.3: Der „+“ liegt in HA als Auslöser in einem ha-dropdown; der Mond wurde bisher in dessen Menü eingefügt (unsichtbar). Jetzt vor dem Dropdown in der Kopfleiste.
@@ -125,9 +126,8 @@
   }, 5000);
 
   /* ---------- Einstellung ---------- */
-  const MDI_PLUS = "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";
   const MOON_PATH = "M17.75 4.09l-2.53 1.94 1.01 3.04-2.6-1.88-2.6 1.88 1.01-3.04-2.53-1.94h3.12L13.63 1l1 3.09h3.12M21.25 11l-1.83 1.4.67 2.16-1.84-1.34-1.84 1.34.67-2.16L15.25 11h2.27l.7-2.16.7 2.16h2.33M12 22a10 10 0 0 1-3.4-19.4A8.5 8.5 0 0 0 20.6 15.4 10 10 0 0 1 12 22z";
-  const STYLE_FLOAT = "position:fixed;top:calc(var(--header-height, 56px) + 14px);right:60px;width:36px;height:36px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
+  const STYLE_FLOAT = "position:fixed;top:calc(var(--header-height, 56px) + 14px);right:60px;width:40px;height:40px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
     + "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;z-index:1500;cursor:pointer;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;";
   const STYLE_PANEL = "position:fixed;top:60px;right:12px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:22px;background:#e9edf1;color:#3d4d48;"
     + "box-shadow:-6px -6px 12px #fff,6px 6px 12px #c6cbd1;z-index:2147483002;font:13px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);";
@@ -206,97 +206,46 @@
     closePanel();
   }, true);
 
-  // Shadow-Root der Lovelace-Kopfleiste
-  const getHeaderRoot = () => {
-    try {
-      const ha = document.querySelector("home-assistant");
-      const main = ha.shadowRoot.querySelector("home-assistant-main");
-      const panelEl = main.shadowRoot.querySelector("ha-panel-lovelace");
-      return panelEl.shadowRoot.querySelector("hui-root").shadowRoot || null;
-    } catch (_) { return null; }
-  };
-
-  // Den „+“ in der Home-Assistant-Kopfleiste finden (Symbol-Pfad oder Beschriftung)
-  const findHeaderPlus = () => {
-    try {
-      const root = getHeaderRoot();
-      if (!root) return null;
-      const items = Array.from(root.querySelectorAll("ha-icon-button"));
-      const hit = items.find((b) => b.path === MDI_PLUS
-        || (b.getAttribute && b.getAttribute("path") === MDI_PLUS)
-        || /^(hinzuf|add)/i.test(String(b.label || (b.getAttribute && b.getAttribute("label")) || "")));
-      if (!hit) return null;
-      // Der „+“ steckt als Auslöser in einem ha-dropdown: der Mond muss davor, nicht ins Menü
-      return (hit.closest && hit.closest("ha-dropdown")) || hit;
-    } catch (_) { return null; }
-  };
-
+  const SYSTEM_ID = "home-flex-system-floating-button";
   const removeButton = () => { closePanel(); if (button) { button.remove(); button = null; } };
 
-  const makeButton = (plus) => {
-    let el;
-    if (plus && plus.parentNode) {
-      el = document.createElement("ha-icon-button");
-      el.path = MOON_PATH;
-      el.label = "Bildschirmschoner einstellen";
-      el.dataset.mode = "header";
-      plus.parentNode.insertBefore(el, plus);
-    } else {
-      el = document.createElement("button");
-      el.type = "button";
-      el.style.cssText = STYLE_FLOAT;
-      el.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${MOON_PATH}"/></svg>`;
-      el.dataset.mode = "float";
-      document.body.appendChild(el);
-    }
+  const makeButton = () => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.style.cssText = STYLE_FLOAT;
+    el.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${MOON_PATH}"/></svg>`;
+    el.dataset.mode = "float";
     el.id = "home-flex-screensaver-button";
     el.setAttribute("aria-label", "Bildschirmschoner einstellen");
     el.addEventListener("click", (e) => { e.stopPropagation(); openPanel(); });
+    document.body.appendChild(el);
     return el;
   };
 
-  const FLOAT_AFTER_MS = 10000;
-  let missingSince = 0;
-  let obs = null, obsRoot = null, obsPending = false;
-
-  // Kopfleiste beobachten: HA baut sie gern neu auf und wirft dabei fremde Elemente raus
-  const watchHeader = () => {
-    if (typeof MutationObserver === "undefined") return;
-    const root = getHeaderRoot();
-    if (!root || root === obsRoot) return;
-    if (obs) obs.disconnect();
-    obsRoot = root;
-    obs = new MutationObserver(() => {
-      if (obsPending) return;
-      obsPending = true;
-      requestAnimationFrame(() => { obsPending = false; updateButton(); });
-    });
-    obs.observe(root, { childList: true, subtree: true });
+  // Mond direkt links neben den System-Knopf setzen (gleiche Höhe und Größe, 8 px Abstand); sonst feste Standardposition
+  const placeButton = () => {
+    if (!button) return;
+    let r = null;
+    try { const sys = document.getElementById(SYSTEM_ID); r = sys && sys.getBoundingClientRect(); } catch (_) { r = null; }
+    let css = STYLE_FLOAT;
+    if (r && r.width > 0 && r.height > 0) {
+      const vw = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth || 0;
+      css += `top:${Math.round(r.top)}px;right:${Math.round(vw - r.left + 8)}px;width:${Math.round(r.height)}px;height:${Math.round(r.height)}px;`;
+    }
+    if (button.dataset.pos !== css) { button.style.cssText = css; button.dataset.pos = css; }
   };
 
   const updateButton = () => {
     const show = enabledHere() && !active;
     if (!show) { if (button && !active) removeButton(); else if (button) button.style.display = "none"; return; }
     if (!document.body) return;
-    const plus = findHeaderPlus();
-    const mode = button ? button.dataset.mode : null;
-    if (plus) missingSince = 0; else if (!missingSince) missingSince = Date.now();
-    if (plus && plus.parentNode) {
-      if (button && mode === "header") {
-        // gleichen Knopf wieder einsetzen (Einstellfeld bleibt offen)
-        if (!button.isConnected || button.nextElementSibling !== plus) plus.parentNode.insertBefore(button, plus);
-      } else { removeButton(); button = makeButton(plus); }
-      button.style.display = "";
-    } else if (Date.now() - missingSince >= FLOAT_AFTER_MS) {
-      if (!(button && mode === "float" && button.isConnected)) { removeButton(); button = makeButton(null); }
-      button.style.display = "flex";
-    } else {
-      return; // „+“ fehlt nur kurz (HA baut neu auf): Zustand halten
-    }
+    if (!button || !button.isConnected) { removeButton(); button = makeButton(); }
+    placeButton();
+    button.style.display = "flex";
     button.title = "Bildschirmschoner: " + label(minutes);
-    watchHeader();
   };
 
+  window.addEventListener("resize", () => updateButton());
   window.addEventListener("location-changed", () => setTimeout(updateButton, 50));
   updateButton();
 })();
