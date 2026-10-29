@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.2.1
+/* Home Flex: Bildschirmschoner v1.2.2
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,8 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.2.2: Ring zuckt im Takt (Ring >= 1.5.0): Tempo/Taktstart aus beat_bpm/beat_offset_ms des Spotify-Flex-Players,
+     nur bei beat_confidence >= 0,3 und laufender Wiedergabe; ohne Taktdaten kein Zucken.
    - 1.2.1: Musik-Anzeige ohne Kartenrahmen, Größe aus der Ring-Ellipse berechnet (passt in den Kreis).
    - 1.2.0: Musik-Anzeige: spielt media_player.spotify_flex_player, zeigt der Schoner mittig eine neumorphe Karte
      (Cover, Titel, Künstler, Album, Fortschritt mit verstrichener Zeit und Restzeit) – nur lesend, pro Gerät abschaltbar.
@@ -33,6 +35,8 @@
   const PLAYER = "media_player.spotify_flex_player";   // wie die Spotify Flex Flow Card
   const STORE_MUSIC = "homeFlexScreensaverMusic";        // "0" = Musik-Anzeige aus
   const MUSIC_HIDE_MS = 3000;                            // nach Pause/Stop so lange warten, dann ausblenden
+  const BEAT_MIN_CONF = 0.3;                             // darunter kein Zucken (unsicherer Takt)
+  const BEAT_DECAY_MS = 110;                             // so schnell klingt ein Schlag ab
   const SAVER_BG = "#e9edf1";                          // fester heller Hintergrund, unabhängig vom Browser-Theme
   const PRESETS = [1, 2, 5, 10, 15, 30, 60];
   const MAX_MIN = 240;
@@ -165,6 +169,30 @@
     musicEl.style.display = "block";
   };
 
+  /* ---------- Takt (nur lesend: Tempo und Taktstart in Titelposition) ---------- */
+  // Liefert 0…1: 1 genau auf dem Schlag, klingt danach schnell ab. Ohne sichere Taktdaten 0.
+  const beatLevel = (st, nowMs) => {
+    if (!st || st.state !== "playing") return 0;
+    const a = st.attributes || {};
+    const bpm = Number(a.beat_bpm), conf = Number(a.beat_confidence);
+    if (!(bpm >= 40 && bpm <= 240) || !(conf >= BEAT_MIN_CONF)) return 0;
+    const offset = Number(a.beat_offset_ms) || 0;
+    let pos = (Number(a.media_position) || 0) * 1000;
+    const upd = Date.parse(a.media_position_updated_at || "");
+    if (Number.isFinite(upd)) pos += Math.max(0, nowMs - upd);
+    const period = 60000 / bpm;
+    const since = (((pos - offset) % period) + period) % period;   // ms seit dem letzten Schlag
+    return Math.exp(-since / BEAT_DECAY_MS);
+  };
+  const pulseNow = () => {
+    if (!active || !musicOn) return 0;
+    const hass = getHass();
+    return beatLevel(hass && hass.states ? hass.states[PLAYER] : null, Date.now());
+  };
+  const setRingPulse = (on) => {
+    try { const ring = window.homeFlexRing; if (ring && typeof ring.setPulse === "function") ring.setPulse(on ? pulseNow : null); } catch (_) { /* Ring ohne Takt */ }
+  };
+
   /* ---------- Schoner ---------- */
   const start = () => {
     if (active || !enabledHere() || document.hidden) return;
@@ -182,6 +210,7 @@
     musicIdleSince = 0;
     updateMusic();
     musicTimer = setInterval(updateMusic, 1000);
+    setRingPulse(true);
     if (button) button.style.display = "none";
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
     mx = null; my = null;
@@ -193,6 +222,7 @@
     active = false;
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.removeEventListener(t, wakeEvent, true));
     window.removeEventListener("pointermove", wakeMove, true);
+    setRingPulse(false);
     try { window.homeFlexRing && window.homeFlexRing.setFullscreen(false); } catch (_) { /* Ring schon entfernt */ }
     if (fallback) { fallback.remove(); fallback = null; }
     if (dimEl) { dimEl.remove(); dimEl = null; }
@@ -364,6 +394,7 @@
     button.title = "Bildschirmschoner: " + label(minutes);
   };
 
+  window.__homeFlexScreensaverBeat = beatLevel;            // für Tests/Fehlersuche (nur lesend)
   window.addEventListener("resize", () => updateButton());
   window.addEventListener("location-changed", () => setTimeout(updateButton, 50));
   updateButton();
