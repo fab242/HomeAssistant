@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.1
+/* Home Flex: Bildschirmschoner v1.1.2
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
      wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - 1.1.2: Knopf bleibt in der Kopfleiste stehen (MutationObserver setzt ihn nach HA-Neuaufbau sofort wieder ein; Wechsel in den Float-Modus erst nach 10 s ohne „+“).
    - 1.1.1: Knopf in die Kopfleiste verlegt; Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (behoben). */
 (() => {
   const KEY = "__homeFlexScreensaverV1";
@@ -195,13 +196,21 @@
     closePanel();
   }, true);
 
-  // Den „+“ in der Home-Assistant-Kopfleiste finden (Symbol-Pfad oder Beschriftung)
-  const findHeaderPlus = () => {
+  // Shadow-Root der Lovelace-Kopfleiste
+  const getHeaderRoot = () => {
     try {
       const ha = document.querySelector("home-assistant");
       const main = ha.shadowRoot.querySelector("home-assistant-main");
       const panelEl = main.shadowRoot.querySelector("ha-panel-lovelace");
-      const root = panelEl.shadowRoot.querySelector("hui-root").shadowRoot;
+      return panelEl.shadowRoot.querySelector("hui-root").shadowRoot || null;
+    } catch (_) { return null; }
+  };
+
+  // Den „+“ in der Home-Assistant-Kopfleiste finden (Symbol-Pfad oder Beschriftung)
+  const findHeaderPlus = () => {
+    try {
+      const root = getHeaderRoot();
+      if (!root) return null;
       const items = Array.from(root.querySelectorAll("ha-icon-button"));
       return items.find((b) => b.path === MDI_PLUS
         || (b.getAttribute && b.getAttribute("path") === MDI_PLUS)
@@ -233,17 +242,46 @@
     return el;
   };
 
+  const FLOAT_AFTER_MS = 10000;
+  let missingSince = 0;
+  let obs = null, obsRoot = null, obsPending = false;
+
+  // Kopfleiste beobachten: HA baut sie gern neu auf und wirft dabei fremde Elemente raus
+  const watchHeader = () => {
+    if (typeof MutationObserver === "undefined") return;
+    const root = getHeaderRoot();
+    if (!root || root === obsRoot) return;
+    if (obs) obs.disconnect();
+    obsRoot = root;
+    obs = new MutationObserver(() => {
+      if (obsPending) return;
+      obsPending = true;
+      requestAnimationFrame(() => { obsPending = false; updateButton(); });
+    });
+    obs.observe(root, { childList: true, subtree: true });
+  };
+
   const updateButton = () => {
     const show = enabledHere() && !active;
     if (!show) { if (button && !active) removeButton(); else if (button) button.style.display = "none"; return; }
     if (!document.body) return;
     const plus = findHeaderPlus();
-    const want = plus ? "header" : "float";
-    const ok = button && button.isConnected && button.dataset.mode === want
-      && (want === "float" || button.nextElementSibling === plus);
-    if (!ok) { removeButton(); button = makeButton(plus); }
-    button.style.display = want === "float" ? "flex" : "";
+    const mode = button ? button.dataset.mode : null;
+    if (plus) missingSince = 0; else if (!missingSince) missingSince = Date.now();
+    if (plus && plus.parentNode) {
+      if (button && mode === "header") {
+        // gleichen Knopf wieder einsetzen (Einstellfeld bleibt offen)
+        if (!button.isConnected || button.nextElementSibling !== plus) plus.parentNode.insertBefore(button, plus);
+      } else { removeButton(); button = makeButton(plus); }
+      button.style.display = "";
+    } else if (Date.now() - missingSince >= FLOAT_AFTER_MS) {
+      if (!(button && mode === "float" && button.isConnected)) { removeButton(); button = makeButton(null); }
+      button.style.display = "flex";
+    } else {
+      return; // „+“ fehlt nur kurz (HA baut neu auf): Zustand halten
+    }
     button.title = "Bildschirmschoner: " + label(minutes);
+    watchHeader();
   };
 
   window.addEventListener("location-changed", () => setTimeout(updateButton, 50));
