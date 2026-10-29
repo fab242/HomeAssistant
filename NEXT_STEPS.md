@@ -31,3 +31,4 @@
 - [ ] Rückbau falls nötig: Ressource `/local/home-flex-screensaver.js?v=1.0.0` löschen und Ring-Ressource auf `?v=1.3.0` mit `www/home-flex-ring.v1.3.0.bak.js` zurücksetzen.
 
 - [ ] Browser: Sitzt der Mond links neben dem System-Knopf, öffnet das Feld darunter, funktionieren Zeit- und Abdunkel-Auswahl, überdeckt nichts? (v1.1.6); „Jetzt starten“ im Einstellfeld startet den Schoner sofort
+- [ ] Browser: Musik-Karte im Schoner bei laufendem Spotify Flex prüfen (Cover, Texte, Zeiten laufen mit, Ausblenden bei Pause) (v1.2.0)

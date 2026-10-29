@@ -70,3 +70,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 
 ## Home Flex – System-Knopf v1.1.2 / Schoner v1.1.8: Knöpfe 4 px höher (29.10.2026)
 - Auf Nutzerwunsch: beide Knöpfe mittig zwischen schwarzer Kopfleiste und Reiterzeile. System-Knopf jetzt 8 px statt 12 px unter der Kopfleiste (Wert aus Screenshot geschätzt); der Mond folgt automatisch. Ersatzposition des Monds ebenfalls 8 px.
+
+## Home Flex – Schoner v1.2.0: Musik-Anzeige (29.10.2026)
+- Neu: Spielt `media_player.spotify_flex_player` (wie Spotify Flex Flow Card), zeigt der Schoner mittig eine neumorphe Karte: Cover, Titel, Künstler, Album, dezenter Fortschrittsbalken mit verstrichener Zeit und Restzeit (sekündlich aus `media_position`/`media_position_updated_at` hochgerechnet). Bei Pause/Stop nach 3 s ausgeblendet. Nur lesend über das `hass`-Objekt der Seite, keine Dienstaufrufe.
+- Einstellfeld: „Musik anzeigen (Spotify Flex)“ An/Aus pro Gerät (Standard An). Kein Verschieben gegen Einbrennen (Nutzerentscheidung); Abdunkeln nach 2 Min. liegt über der Karte.
+- Logiktests mit Attrappen bestanden (Texte, Cover, Zeiten, Pause, Wecken, idle).

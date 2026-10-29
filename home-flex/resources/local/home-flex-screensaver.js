@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.8
+/* Home Flex: Bildschirmschoner v1.2.0
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,8 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.2.0: Musik-Anzeige: spielt media_player.spotify_flex_player, zeigt der Schoner mittig eine neumorphe Karte
+     (Cover, Titel, Künstler, Album, Fortschritt mit verstrichener Zeit und Restzeit) – nur lesend, pro Gerät abschaltbar.
    - 1.1.8: Ersatzposition ohne System-Knopf 8 px unter der Kopfleiste (wie System-Knopf v1.1.2).
    - 1.1.7: Knopf 32×32 px (gleich groß wie der System-Knopf v1.1.1), Symbol 18 px.
    - 1.1.6: Mond-Knopf aus der Kopfleiste genommen und neben den System-Knopf gesetzt (Position aus dessen Lage berechnet); Kopfleisten-Logik entfernt.
@@ -27,6 +29,9 @@
   const DIM_LEVELS = [100, 60, 35];
   const DEFAULT_DIM = 35;
   const DEFAULT_MIN = 10;
+  const PLAYER = "media_player.spotify_flex_player";   // wie die Spotify Flex Flow Card
+  const STORE_MUSIC = "homeFlexScreensaverMusic";        // "0" = Musik-Anzeige aus
+  const MUSIC_HIDE_MS = 3000;                            // nach Pause/Stop so lange warten, dann ausblenden
   const SAVER_BG = "#e9edf1";                          // fester heller Hintergrund, unabhängig vom Browser-Theme
   const PRESETS = [1, 2, 5, 10, 15, 30, 60];
   const MAX_MIN = 240;
@@ -54,6 +59,8 @@
     } catch (_) { return DEFAULT_DIM; }
   };
   const writeDim = (n) => { try { localStorage.setItem(STORE_DIM, String(n)); } catch (_) { /* Speicher gesperrt */ } };
+  const readMusic = () => { try { return localStorage.getItem(STORE_MUSIC) !== "0"; } catch (_) { return true; } };
+  const writeMusic = (on) => { try { localStorage.setItem(STORE_MUSIC, on ? "1" : "0"); } catch (_) { /* Speicher gesperrt */ } };
 
   let minutes = readMin();
   let dimPct = readDim();
@@ -64,6 +71,80 @@
   let fallback = null;
   let button = null, panel = null;
   let armAt = 0;                                       // bis dahin weckt keine Eingabe (der Startklick selbst)
+  let musicOn = readMusic();
+  let musicEl = null, musicTimer = 0, musicIdleSince = 0;
+
+  /* ---------- Musik-Anzeige (nur lesend aus dem hass-Objekt der Seite) ---------- */
+  const getHass = () => { try { const ha = document.querySelector("home-assistant"); return (ha && ha.hass) || null; } catch (_) { return null; } };
+  const fmt = (sec) => {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = String(sec % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
+  };
+  const MUSIC_CARD = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;pointer-events:none;"
+    + "width:min(340px,78vw);padding:20px 20px 16px;border-radius:32px;background:#e9edf1;color:#3d4d48;box-sizing:border-box;"
+    + "box-shadow:-10px -10px 24px #ffffff,10px 10px 24px #c6cbd1;font:14px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);"
+    + "display:none;transition:opacity .6s ease;";
+  const LINE = (size, weight, color) => `font-size:${size}px;font-weight:${weight};color:${color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;`;
+  const buildMusic = () => {
+    const el = document.createElement("div");
+    el.id = "home-flex-screensaver-music";
+    el.style.cssText = MUSIC_CARD;
+    const cover = document.createElement("div");
+    cover.style.cssText = "width:100%;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#e9edf1;"
+      + "box-shadow:inset 4px 4px 10px #c6cbd1,inset -4px -4px 10px #ffffff;margin-bottom:16px;";
+    const img = document.createElement("img");
+    img.alt = ""; img.dataset.role = "cover";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+    img.addEventListener("error", () => { img.style.visibility = "hidden"; });
+    img.addEventListener("load", () => { img.style.visibility = "visible"; });
+    cover.appendChild(img);
+    const mk = (role, css) => { const d = document.createElement("div"); d.dataset.role = role; d.style.cssText = css; return d; };
+    const title = mk("title", LINE(18, 650, "#3d4d48"));
+    const artist = mk("artist", LINE(14, 500, "#566c66") + "margin-top:2px;");
+    const album = mk("album", LINE(13, 400, "#6f7c78") + "margin-top:1px;");
+    const prog = mk("progress", "display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:14px;font-size:11px;color:#6f7c78;font-variant-numeric:tabular-nums;");
+    const elapsed = mk("elapsed", "");
+    const track = mk("track", "height:6px;border-radius:3px;background:#e9edf1;box-shadow:inset 2px 2px 4px #c6cbd1,inset -2px -2px 4px #ffffff;overflow:hidden;");
+    const fill = mk("fill", "height:100%;width:0%;border-radius:3px;background:#607e74;opacity:.75;");
+    track.appendChild(fill);
+    const remain = mk("remain", "");
+    prog.appendChild(elapsed); prog.appendChild(track); prog.appendChild(remain);
+    [cover, title, artist, album, prog].forEach((c) => el.appendChild(c));
+    el.__parts = { img, title, artist, album, elapsed, fill, remain };
+    document.body.appendChild(el);
+    return el;
+  };
+  const updateMusic = () => {
+    if (!active) return;
+    const hass = getHass();
+    const st = hass && hass.states ? hass.states[PLAYER] : null;
+    const playing = musicOn && st && st.state === "playing";
+    if (!playing) {
+      if (musicEl && musicEl.style.display !== "none") {
+        if (!musicIdleSince) musicIdleSince = Date.now();
+        if (Date.now() - musicIdleSince >= MUSIC_HIDE_MS) musicEl.style.display = "none";
+      }
+      return;
+    }
+    musicIdleSince = 0;
+    if (!musicEl) musicEl = buildMusic();
+    const a = st.attributes || {}, p = musicEl.__parts;
+    const pic = a.entity_picture || "";
+    if (p.img.dataset.src !== pic) { p.img.dataset.src = pic; if (pic) p.img.src = pic; else p.img.style.visibility = "hidden"; }
+    p.title.textContent = a.media_title || "";
+    p.artist.textContent = a.media_artist || "";
+    p.album.textContent = a.media_album_name || "";
+    const dur = Number(a.media_duration) || 0;
+    let pos = Number(a.media_position) || 0;
+    const upd = Date.parse(a.media_position_updated_at || "");
+    if (Number.isFinite(upd)) pos += Math.max(0, (Date.now() - upd) / 1000);
+    if (dur > 0) pos = Math.min(pos, dur);
+    p.elapsed.textContent = fmt(pos);
+    p.remain.textContent = dur > 0 ? "−" + fmt(dur - pos) : "";
+    p.fill.style.width = dur > 0 ? (100 * pos / dur).toFixed(2) + "%" : "0%";
+    musicEl.style.display = "block";
+  };
 
   /* ---------- Schoner ---------- */
   const start = () => {
@@ -79,6 +160,9 @@
     active = true;
     startedAt = Date.now();
     armAt = startedAt + 300;
+    musicIdleSince = 0;
+    updateMusic();
+    musicTimer = setInterval(updateMusic, 1000);
     if (button) button.style.display = "none";
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
     mx = null; my = null;
@@ -93,6 +177,8 @@
     try { window.homeFlexRing && window.homeFlexRing.setFullscreen(false); } catch (_) { /* Ring schon entfernt */ }
     if (fallback) { fallback.remove(); fallback = null; }
     if (dimEl) { dimEl.remove(); dimEl = null; }
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = 0; }
+    if (musicEl) { musicEl.remove(); musicEl = null; }
     lastActivity = Date.now();
     updateButton();
   };
@@ -185,6 +271,18 @@
       dimRow.appendChild(b);
     });
     panel.appendChild(dimRow);
+    const musTitle = document.createElement("div");
+    musTitle.style.cssText = "color:#6f7c78;font-size:12px;margin:4px 0 8px;";
+    musTitle.textContent = "Musik anzeigen (Spotify Flex)";
+    panel.appendChild(musTitle);
+    const musRow = document.createElement("div");
+    [[true, "An"], [false, "Aus"]].forEach(([on, txt]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = txt; b.style.cssText = CHIP(on === musicOn);
+      b.addEventListener("click", () => { musicOn = on; writeMusic(on); renderPanel(); });
+      musRow.appendChild(b);
+    });
+    panel.appendChild(musRow);
   };
 
   const setMinutes = (n) => { minutes = n; writeMin(n); lastActivity = Date.now(); updateButton(); };

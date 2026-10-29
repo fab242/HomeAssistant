@@ -15,3 +15,6 @@ Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergän
 | 2026-10-29 | Abdunkeln als eigene schwarze Überlagerung im Schoner statt Änderung am Ring; Standard 35 % nach 2 Minuten | Ring bleibt unverändert (v1.4.0 live); Schutz vor Einbrennen bei Wandtablets; pro Gerät abschaltbar |
 
 | 2026-10-29 | Mond-Knopf per Schatten-DOM-Suche in die HA-Kopfleiste einsetzen, mit festem Rückfall neben dem System-Knopf | Nutzerwunsch „links neben dem +“; robuste Rückfallposition, falls die Kopfleiste sich ändert oder ausgeblendet ist |
+
+## 29.10.2026 – Musik im Bildschirmschoner
+- Quelle nur `media_player.spotify_flex_player` (keine weiteren Player); kein Verschieben der Karte gegen Einbrennen – Abdunkeln bleibt der Einbrennschutz.
