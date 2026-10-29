@@ -37,3 +37,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - **In der laufenden HA-Instanz eingespielt (nach Freigabe, per HA-MCP):** `www/home-flex-ring.js` v1.4.0 (9505 Byte) und `www/home-flex-screensaver.js` v1.0.0 (8491 Byte), Größen mit `main` identisch. Ring-Ressource `c2db17d7…` auf `/local/home-flex-ring.js?v=1.4.0` umgestellt, Schoner als `/local/home-flex-screensaver.js?v=1.0.0` neu registriert (Ressourcen jetzt 103, vorher 102). Sicherung der alten Ring-Datei: `www/home-flex-ring.v1.3.0.bak.js`. Dashboard-Konfiguration und andere Ressourcen unverändert; kein HA-Neustart.
 - **Nicht geprüft:** Verhalten im echten Browser (Dashboard vollständig neu laden nötig). Der Hauptzweig `main` enthält Schoner v1.0.0; Schoner v1.1.0 (Abdunkeln) ist nur in dem zugehörigen PR und **nicht** in HA.
 - Neu im PR: Schoner v1.1.0 – nach 2 Minuten Schoner zusätzlich abdunkeln (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät). Logiktests mit Attrappen bestanden.
+
+## Home Flex – Schoner v1.1.0 live (29.10.2026)
+- PR „Abdunkeln“ nach ausdrücklicher Freigabe gemergt (`main` = `4ccfa30`). Schoner **v1.1.0** (10501 Byte, identisch mit `main`) nach `www/home-flex-screensaver.js` geschrieben; Ressource `0a830aa8…` auf `/local/home-flex-screensaver.js?v=1.1.0` umgestellt. Ressourcen weiterhin 103, Ring `?v=1.4.0` unverändert, kein Neustart.
+- Dieser Eintrag **ersetzt** die Aussage „v1.1.0 nur im PR, nicht in HA“ aus dem vorherigen Abschnitt.
+- Weiterhin **nicht** im echten Browser geprüft (Dashboard vollständig neu laden).

@@ -39,4 +39,4 @@ Dieser Export ist ein **Quellstand**, kein vollständiges Home-Assistant-Backup.
 
 `resources/local/home-flex-screensaver.js` (v1.0.0) braucht `home-flex-ring.js` ab v1.4.0. Einspielen in HA erfolgt getrennt und nur nach Freigabe: beide Dateien nach `www/`, Ressourcen mit neuer Versionsnummer registrieren, Dashboard neu laden. Einstellung pro Gerät über den Mond-Knopf unten links (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
 
-**v1.1.0 (Abdunkeln):** nach 2 Minuten Schoner dunkelt eine schwarze Überlagerung ab (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät im selben Einstellfeld). Nur im PR/Repo, bis es separat in HA eingespielt wird.
+**v1.1.0 (Abdunkeln):** nach 2 Minuten Schoner dunkelt eine schwarze Überlagerung ab (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät im selben Einstellfeld). Seit 29.10.2026 gemergt und in HA eingespielt (Ressource `?v=1.1.0`).
