@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.6
+/* Home Flex: Bildschirmschoner v1.1.7
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.1.7: Knopf 32×32 px (gleich groß wie der System-Knopf v1.1.1), Symbol 18 px.
    - 1.1.6: Mond-Knopf aus der Kopfleiste genommen und neben den System-Knopf gesetzt (Position aus dessen Lage berechnet); Kopfleisten-Logik entfernt.
    - 1.1.5: Schoner-Hintergrund fest hell (#e9edf1, Dashboard-Weiß), unabhängig vom Theme des Browsers (vorher Theme-Farbe, im Dunkelmodus schwarz). Braucht Ring >= 1.4.1.
    - 1.1.4: Knopf „Jetzt starten“ im Einstellfeld startet den Schoner sofort (auch bei „Aus“); der eigene Klick weckt ihn nicht (300 ms Schonfrist).
@@ -127,7 +128,7 @@
 
   /* ---------- Einstellung ---------- */
   const MOON_PATH = "M17.75 4.09l-2.53 1.94 1.01 3.04-2.6-1.88-2.6 1.88 1.01-3.04-2.53-1.94h3.12L13.63 1l1 3.09h3.12M21.25 11l-1.83 1.4.67 2.16-1.84-1.34-1.84 1.34.67-2.16L15.25 11h2.27l.7-2.16.7 2.16h2.33M12 22a10 10 0 0 1-3.4-19.4A8.5 8.5 0 0 0 20.6 15.4 10 10 0 0 1 12 22z";
-  const STYLE_FLOAT = "position:fixed;top:calc(var(--header-height, 56px) + 14px);right:60px;width:40px;height:40px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
+  const STYLE_FLOAT = "position:fixed;top:calc(var(--header-height, 56px) + 14px);right:52px;width:32px;height:32px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
     + "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;z-index:1500;cursor:pointer;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;";
   const STYLE_PANEL = "position:fixed;top:60px;right:12px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:22px;background:#e9edf1;color:#3d4d48;"
     + "box-shadow:-6px -6px 12px #fff,6px 6px 12px #c6cbd1;z-index:2147483002;font:13px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);";
@@ -213,7 +214,7 @@
     const el = document.createElement("button");
     el.type = "button";
     el.style.cssText = STYLE_FLOAT;
-    el.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${MOON_PATH}"/></svg>`;
+    el.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="${MOON_PATH}"/></svg>`;
     el.dataset.mode = "float";
     el.id = "home-flex-screensaver-button";
     el.setAttribute("aria-label", "Bildschirmschoner einstellen");
