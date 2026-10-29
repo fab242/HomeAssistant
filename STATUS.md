@@ -46,3 +46,7 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 ## Home Flex – Schoner v1.1.2: Mond-Knopf bleibt stehen (29.10.2026)
 - Meldung des Nutzers: Knopf in der Kopfleiste verschwand nach wenigen Sekunden. Vermutete Ursache (nicht im Browser bestätigt): Home Assistant baut die Kopfleiste neu auf und verwirft das eingefügte Element; das 5-s-Intervall setzte es erst verzögert zurück.
 - Änderung: MutationObserver auf der Kopfleiste setzt denselben Knopf sofort wieder ein (Einstellfeld bleibt offen); Wechsel in den Rückfall (fest oben rechts) erst nach 10 s ohne „+“. Logiktests mit Attrappen bestanden, **nicht** im echten Browser geprüft.
+
+## Home Flex – Schoner v1.1.3: Mond-Knopf sichtbar (29.10.2026)
+- Ursache (im Browser gemessen, nur lesend): Der „+“ der Kopfleiste ist in Home Assistant der Auslöser (`slot="trigger"`) eines `ha-dropdown`. Der Mond wurde bisher in dieses Menü eingefügt und war dort unsichtbar (0×0 px) – seit v1.1.1.
+- Änderung: Anker ist jetzt das `ha-dropdown`; der Mond sitzt direkt davor in der Kopfleiste. Im geladenen Dashboard per Einzeltest geprüft: sichtbar, 48×48 px, unmittelbar links neben dem „+“ (Testelement danach entfernt). Logiktests mit Attrappen bestanden.

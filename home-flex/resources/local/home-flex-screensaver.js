@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.2
+/* Home Flex: Bildschirmschoner v1.1.3
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
      wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - 1.1.3: Der „+“ liegt in HA als Auslöser in einem ha-dropdown; der Mond wurde bisher in dessen Menü eingefügt (unsichtbar). Jetzt vor dem Dropdown in der Kopfleiste.
    - 1.1.2: Knopf bleibt in der Kopfleiste stehen (MutationObserver setzt ihn nach HA-Neuaufbau sofort wieder ein; Wechsel in den Float-Modus erst nach 10 s ohne „+“).
    - 1.1.1: Knopf in die Kopfleiste verlegt; Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (behoben). */
 (() => {
@@ -212,9 +213,12 @@
       const root = getHeaderRoot();
       if (!root) return null;
       const items = Array.from(root.querySelectorAll("ha-icon-button"));
-      return items.find((b) => b.path === MDI_PLUS
+      const hit = items.find((b) => b.path === MDI_PLUS
         || (b.getAttribute && b.getAttribute("path") === MDI_PLUS)
-        || /^(hinzuf|add)/i.test(String(b.label || (b.getAttribute && b.getAttribute("label")) || ""))) || null;
+        || /^(hinzuf|add)/i.test(String(b.label || (b.getAttribute && b.getAttribute("label")) || "")));
+      if (!hit) return null;
+      // Der „+“ steckt als Auslöser in einem ha-dropdown: der Mond muss davor, nicht ins Menü
+      return (hit.closest && hit.closest("ha-dropdown")) || hit;
     } catch (_) { return null; }
   };
 
