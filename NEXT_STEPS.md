@@ -29,3 +29,5 @@
 - [ ] Dashboard vollständig neu laden und im Browser prüfen (siehe Testliste oben): Ring über Seitenmenü/Kopfleiste, Wecken ohne Kachelaktion, Mond-Knopf überdeckt nichts, Handy ohne Schoner.
 - [ ] PR „Abdunkeln“ prüfen; Merge nach `main` und Einspielen von Schoner v1.1.0 in HA jeweils nur nach eigener Freigabe.
 - [ ] Rückbau falls nötig: Ressource `/local/home-flex-screensaver.js?v=1.0.0` löschen und Ring-Ressource auf `?v=1.3.0` mit `www/home-flex-ring.v1.3.0.bak.js` zurücksetzen.
+
+- [ ] Browser: Sitzt der Mond links neben dem „+“, öffnet das Feld darunter, funktionieren Zeit- und Abdunkel-Auswahl, überdeckt nichts? (v1.1.1)

@@ -1,11 +1,13 @@
-/* Home Flex: Bildschirmschoner v1.1.0
+/* Home Flex: Bildschirmschoner v1.1.1
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
      vollflächig mit dem gerade konfigurierten Hintergrund. Ohne Ring nur die Hintergrundfarbe.
    - Berührung, Klick, Taste oder Mausbewegung beendet ihn; diese erste Eingabe löst nichts darunter aus.
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
-   - Einstellung: kleiner Mond-Knopf unten links (nur auf Tablet/PC). */
+   - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
+     wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - 1.1.1: Knopf in die Kopfleiste verlegt; Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (behoben). */
 (() => {
   const KEY = "__homeFlexScreensaverV1";
   if (window[KEY]) return;
@@ -116,16 +118,19 @@
   }, 5000);
 
   /* ---------- Einstellung ---------- */
-  const STYLE_BTN = "position:fixed;left:12px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
-    + "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;z-index:1500;cursor:pointer;opacity:.55;display:flex;align-items:center;justify-content:center;padding:0;";
-  const STYLE_PANEL = "position:fixed;left:12px;bottom:58px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:22px;background:#e9edf1;color:#3d4d48;"
-    + "box-shadow:-6px -6px 12px #fff,6px 6px 12px #c6cbd1;z-index:1501;font:13px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);";
+  const MDI_PLUS = "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";
+  const MOON_PATH = "M17.75 4.09l-2.53 1.94 1.01 3.04-2.6-1.88-2.6 1.88 1.01-3.04-2.53-1.94h3.12L13.63 1l1 3.09h3.12M21.25 11l-1.83 1.4.67 2.16-1.84-1.34-1.84 1.34.67-2.16L15.25 11h2.27l.7-2.16.7 2.16h2.33M12 22a10 10 0 0 1-3.4-19.4A8.5 8.5 0 0 0 20.6 15.4 10 10 0 0 1 12 22z";
+  const STYLE_FLOAT = "position:fixed;top:calc(var(--header-height, 56px) + 14px);right:60px;width:36px;height:36px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
+    + "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;z-index:1500;cursor:pointer;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;";
+  const STYLE_PANEL = "position:fixed;top:60px;right:12px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:22px;background:#e9edf1;color:#3d4d48;"
+    + "box-shadow:-6px -6px 12px #fff,6px 6px 12px #c6cbd1;z-index:2147483002;font:13px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);";
   const CHIP = (on) => `border:0;border-radius:14px;padding:6px 11px;margin:0 6px 8px 0;cursor:pointer;color:#3d4d48;font:inherit;background:#e9edf1;`
     + (on ? "box-shadow:inset 3px 3px 6px #c6cbd1,inset -3px -3px 6px #fff;font-weight:650;" : "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;");
 
   const label = (n) => (n === 0 ? "Aus" : n === 1 ? "1 Min." : n + " Min.");
 
   const renderPanel = () => {
+    if (!panel) return;
     panel.innerHTML = "";
     const title = document.createElement("div");
     title.style.cssText = "font-weight:650;margin-bottom:4px;";
@@ -175,28 +180,70 @@
     if (panel) { closePanel(); return; }
     panel = document.createElement("div");
     panel.style.cssText = STYLE_PANEL;
-    panel.addEventListener("click", (e) => e.stopPropagation());
     renderPanel();
     document.body.appendChild(panel);
+    try {
+      const r = button.getBoundingClientRect();
+      if (r && r.bottom > 0) panel.style.top = Math.round(r.bottom + 8) + "px";
+    } catch (_) { /* Standardposition */ }
   };
-  document.addEventListener("click", (e) => { if (panel && e.target !== button && !button.contains(e.target)) closePanel(); }, true);
+  // Klick außerhalb schließt das Feld – Klicks auf den Knopf oder im Feld nicht (auch nicht im Schatten-DOM der Kopfleiste)
+  document.addEventListener("click", (e) => {
+    if (!panel) return;
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [e.target];
+    if (path.includes(panel) || (button && path.includes(button))) return;
+    closePanel();
+  }, true);
+
+  // Den „+“ in der Home-Assistant-Kopfleiste finden (Symbol-Pfad oder Beschriftung)
+  const findHeaderPlus = () => {
+    try {
+      const ha = document.querySelector("home-assistant");
+      const main = ha.shadowRoot.querySelector("home-assistant-main");
+      const panelEl = main.shadowRoot.querySelector("ha-panel-lovelace");
+      const root = panelEl.shadowRoot.querySelector("hui-root").shadowRoot;
+      const items = Array.from(root.querySelectorAll("ha-icon-button"));
+      return items.find((b) => b.path === MDI_PLUS
+        || (b.getAttribute && b.getAttribute("path") === MDI_PLUS)
+        || /^(hinzuf|add)/i.test(String(b.label || (b.getAttribute && b.getAttribute("label")) || ""))) || null;
+    } catch (_) { return null; }
+  };
+
+  const removeButton = () => { closePanel(); if (button) { button.remove(); button = null; } };
+
+  const makeButton = (plus) => {
+    let el;
+    if (plus && plus.parentNode) {
+      el = document.createElement("ha-icon-button");
+      el.path = MOON_PATH;
+      el.label = "Bildschirmschoner einstellen";
+      el.dataset.mode = "header";
+      plus.parentNode.insertBefore(el, plus);
+    } else {
+      el = document.createElement("button");
+      el.type = "button";
+      el.style.cssText = STYLE_FLOAT;
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${MOON_PATH}"/></svg>`;
+      el.dataset.mode = "float";
+      document.body.appendChild(el);
+    }
+    el.id = "home-flex-screensaver-button";
+    el.setAttribute("aria-label", "Bildschirmschoner einstellen");
+    el.addEventListener("click", (e) => { e.stopPropagation(); openPanel(); });
+    return el;
+  };
 
   const updateButton = () => {
     const show = enabledHere() && !active;
-    if (show && !button && document.body) {
-      button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("aria-label", "Bildschirmschoner einstellen");
-      button.style.cssText = STYLE_BTN;
-      button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.75 4.09l-2.53 1.94 1.01 3.04-2.6-1.88-2.6 1.88 1.01-3.04-2.53-1.94h3.12L13.63 1l1 3.09h3.12M21.25 11l-1.83 1.4.67 2.16-1.84-1.34-1.84 1.34.67-2.16L15.25 11h2.27l.7-2.16.7 2.16h2.33M12 22a10 10 0 0 1-3.4-19.4A8.5 8.5 0 0 0 20.6 15.4 10 10 0 0 1 12 22z"/></svg>';
-      button.addEventListener("click", (e) => { e.stopPropagation(); openPanel(); });
-      document.body.appendChild(button);
-    }
-    if (button) {
-      button.style.display = show ? "flex" : "none";
-      button.title = "Bildschirmschoner: " + label(minutes);
-      if (!show) closePanel();
-    }
+    if (!show) { if (button && !active) removeButton(); else if (button) button.style.display = "none"; return; }
+    if (!document.body) return;
+    const plus = findHeaderPlus();
+    const want = plus ? "header" : "float";
+    const ok = button && button.isConnected && button.dataset.mode === want
+      && (want === "float" || button.nextElementSibling === plus);
+    if (!ok) { removeButton(); button = makeButton(plus); }
+    button.style.display = want === "float" ? "flex" : "";
+    button.title = "Bildschirmschoner: " + label(minutes);
   };
 
   window.addEventListener("location-changed", () => setTimeout(updateButton, 50));
