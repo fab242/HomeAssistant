@@ -1,6 +1,7 @@
 /* Home Flex: animierter Hintergrund – fließender Schleier-Ring (eigene Nachbildung, Canvas)
    Nur im Dashboard /dashboard-home-flex, liegt hinter allen Kacheln, Klicks gehen durch.
-   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.4.0 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü.
+   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.4.1 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü.
+   Neu in 1.4.1: setFullscreen(on, bg) – optionaler fester Hintergrund (sonst Theme-Farbe).
    Neu in 1.4.0: window.homeFlexRing.setFullscreen(on) – für den Bildschirmschoner (home-flex-screensaver.js);
    zeigt denselben Ring vollflächig über allem, mit dem aktuell konfigurierten Dashboard-Hintergrund. */
 (() => {
@@ -164,12 +165,12 @@
     } catch (_) { return "#e9edf1"; }
   };
   window.homeFlexRing = {
-    version: "1.4.0",
+    version: "1.4.1",
     ready: () => !!(canvas && canvas.isConnected),
-    setFullscreen(on) {
+    setFullscreen(on, bg) {
       if (!canvas || !canvas.isConnected) return false;
       full = !!on;
-      canvas.style.cssText = full ? `z-index:2147483000;pointer-events:auto;cursor:none;background:${currentBackground()};` : "";
+      canvas.style.cssText = full ? `z-index:2147483000;pointer-events:auto;cursor:none;background:${bg || currentBackground()};` : "";
       resize();
       draw(performance.now(), true);
       return true;

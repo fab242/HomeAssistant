@@ -54,3 +54,8 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 ## Home Flex – Schoner v1.1.4: Sofort-Start (29.10.2026)
 - Neu: Knopf „Jetzt starten“ oben im Einstellfeld (Mond-Knopf). Startet den Schoner sofort, auch bei Einstellung „Aus“. Der eigene Klick weckt ihn nicht (300 ms Schonfrist); danach weckt jede Eingabe wie gewohnt. Auf dem Handy weiterhin inaktiv.
 - Logiktests mit Attrappen bestanden (Sofortstart bei „Aus“, Startklick weckt nicht, danach Wecken). Echter Start im Browser: siehe Live-Prüfung unten bzw. NEXT_STEPS.
+
+## Home Flex – Schoner v1.1.5 / Ring v1.4.1: heller Schoner-Hintergrund (29.10.2026)
+- Meldung: Schoner erschien auf dem Gerät des Nutzers schwarz statt weiß. Ursache (aus dem Code, nicht gemessen): Der Hintergrund wurde aus dem Theme des Browsers gelesen (`--lovelace-background` bzw. `--primary-background-color`); im Dunkelmodus ergibt das Dunkel.
+- Änderung: Schoner übergibt einen festen hellen Hintergrund `#e9edf1` (Dashboard-Weiß) an `setFullscreen(on, bg)`; Ring v1.4.1 nimmt den optionalen Parameter (ohne Angabe wie bisher). Auch der Ersatz-Hintergrund ohne Ring ist fest hell. Das Dashboard selbst bleibt unverändert; Abdunkeln nach 2 Minuten bleibt.
+- Logiktests mit Attrappen bestanden. Anzeige im Dunkelmodus nicht nachgestellt.
