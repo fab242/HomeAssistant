@@ -1,0 +1,165 @@
+/* Home Flex: Bildschirmschoner v1.0.0
+   - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
+   - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
+   - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
+     vollflächig mit dem gerade konfigurierten Hintergrund. Ohne Ring nur die Hintergrundfarbe.
+   - Berührung, Klick, Taste oder Mausbewegung beendet ihn; diese erste Eingabe löst nichts darunter aus.
+   - Einstellung: kleiner Mond-Knopf unten links (nur auf Tablet/PC). */
+(() => {
+  const KEY = "__homeFlexScreensaverV1";
+  if (window[KEY]) return;
+  window[KEY] = true;
+
+  const BASE = "/dashboard-home-flex";
+  const STORE = "homeFlexScreensaverMinutes";
+  const DEFAULT_MIN = 10;
+  const PRESETS = [1, 2, 5, 10, 15, 30, 60];
+  const MAX_MIN = 240;
+
+  const onDash = () => location.pathname === BASE || location.pathname.startsWith(BASE + "/");
+  const isPhone = () => Math.min(screen.width, screen.height) < 600;
+  const enabledHere = () => onDash() && !isPhone();
+
+  const readMin = () => {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (raw === null) return DEFAULT_MIN;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? Math.min(n, MAX_MIN) : DEFAULT_MIN;
+    } catch (_) { return DEFAULT_MIN; }
+  };
+  const writeMin = (n) => { try { localStorage.setItem(STORE, String(n)); } catch (_) { /* Speicher gesperrt: gilt nur bis zum Neuladen */ } };
+
+  let minutes = readMin();
+  let lastActivity = Date.now();
+  let active = false;
+  let fallback = null;
+  let button = null, panel = null;
+
+  /* ---------- Schoner ---------- */
+  const start = () => {
+    if (active || !enabledHere() || document.hidden) return;
+    if (panel) closePanel();
+    const ring = window.homeFlexRing;
+    if (!(ring && ring.setFullscreen(true))) {
+      // Ohne Ring (alte Version/noch nicht bereit): einfarbige Fläche im Hintergrundton
+      fallback = document.createElement("div");
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--primary-background-color").trim() || "#e9edf1";
+      fallback.style.cssText = `position:fixed;inset:0;z-index:2147483000;cursor:none;background:${bg};`;
+      document.body.appendChild(fallback);
+    }
+    active = true;
+    if (button) button.style.display = "none";
+    ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
+    mx = null; my = null;
+    window.addEventListener("pointermove", wakeMove, true);
+  };
+
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.removeEventListener(t, wakeEvent, true));
+    window.removeEventListener("pointermove", wakeMove, true);
+    try { window.homeFlexRing && window.homeFlexRing.setFullscreen(false); } catch (_) { /* Ring schon entfernt */ }
+    if (fallback) { fallback.remove(); fallback = null; }
+    lastActivity = Date.now();
+    updateButton();
+  };
+
+  // Die erste Eingabe beendet nur den Schoner und erreicht keine Kachel darunter
+  const wakeEvent = (e) => { e.stopPropagation(); e.preventDefault(); stop(); };
+  let mx = null, my = null;
+  const wakeMove = (e) => {
+    if (mx === null) { mx = e.clientX; my = e.clientY; return; }
+    if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 12) { mx = null; my = null; e.stopPropagation(); stop(); }
+  };
+
+  /* ---------- Aktivität ---------- */
+  const touch = () => { if (!active) lastActivity = Date.now(); };
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((t) => window.addEventListener(t, touch, { capture: true, passive: true }));
+
+  setInterval(() => {
+    if (active) {
+      // Dashboard verlassen oder Ring verschwunden: Schoner beenden
+      if (!enabledHere()) stop();
+      return;
+    }
+    updateButton();
+    if (minutes > 0 && enabledHere() && Date.now() - lastActivity >= minutes * 60000) start();
+  }, 5000);
+
+  /* ---------- Einstellung ---------- */
+  const STYLE_BTN = "position:fixed;left:12px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;background:#e9edf1;color:#566c66;"
+    + "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;z-index:1500;cursor:pointer;opacity:.55;display:flex;align-items:center;justify-content:center;padding:0;";
+  const STYLE_PANEL = "position:fixed;left:12px;bottom:58px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:22px;background:#e9edf1;color:#3d4d48;"
+    + "box-shadow:-6px -6px 12px #fff,6px 6px 12px #c6cbd1;z-index:1501;font:13px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);";
+  const CHIP = (on) => `border:0;border-radius:14px;padding:6px 11px;margin:0 6px 8px 0;cursor:pointer;color:#3d4d48;font:inherit;background:#e9edf1;`
+    + (on ? "box-shadow:inset 3px 3px 6px #c6cbd1,inset -3px -3px 6px #fff;font-weight:650;" : "box-shadow:-3px -3px 6px #fff,3px 3px 6px #c6cbd1;");
+
+  const label = (n) => (n === 0 ? "Aus" : n === 1 ? "1 Min." : n + " Min.");
+
+  const renderPanel = () => {
+    panel.innerHTML = "";
+    const title = document.createElement("div");
+    title.style.cssText = "font-weight:650;margin-bottom:4px;";
+    title.textContent = "Bildschirmschoner";
+    const sub = document.createElement("div");
+    sub.style.cssText = "color:#6f7c78;font-size:12px;margin-bottom:10px;";
+    sub.textContent = "Startet nach Ruhezeit – gilt nur für dieses Gerät.";
+    panel.append(title, sub);
+    const row = document.createElement("div");
+    [0, ...PRESETS].forEach((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label(n); b.style.cssText = CHIP(n === minutes);
+      b.addEventListener("click", () => { setMinutes(n); renderPanel(); });
+      row.appendChild(b);
+    });
+    panel.appendChild(row);
+    const custom = document.createElement("label");
+    custom.style.cssText = "display:flex;align-items:center;gap:8px;color:#6f7c78;font-size:12px;";
+    custom.append("Eigene Zeit (Min.)");
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.min = "0"; inp.max = String(MAX_MIN); inp.step = "1"; inp.value = String(minutes);
+    inp.style.cssText = "width:70px;border:0;border-radius:12px;padding:6px 8px;background:#e9edf1;color:#3d4d48;font:inherit;box-shadow:inset 3px 3px 6px #c6cbd1,inset -3px -3px 6px #fff;";
+    inp.addEventListener("change", () => {
+      const n = Math.round(Number(inp.value));
+      if (Number.isFinite(n) && n >= 0) { setMinutes(Math.min(n, MAX_MIN)); }
+      renderPanel();
+    });
+    custom.appendChild(inp);
+    panel.appendChild(custom);
+  };
+
+  const setMinutes = (n) => { minutes = n; writeMin(n); lastActivity = Date.now(); updateButton(); };
+  const closePanel = () => { if (panel) { panel.remove(); panel = null; } };
+  const openPanel = () => {
+    if (panel) { closePanel(); return; }
+    panel = document.createElement("div");
+    panel.style.cssText = STYLE_PANEL;
+    panel.addEventListener("click", (e) => e.stopPropagation());
+    renderPanel();
+    document.body.appendChild(panel);
+  };
+  document.addEventListener("click", (e) => { if (panel && e.target !== button && !button.contains(e.target)) closePanel(); }, true);
+
+  const updateButton = () => {
+    const show = enabledHere() && !active;
+    if (show && !button && document.body) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", "Bildschirmschoner einstellen");
+      button.style.cssText = STYLE_BTN;
+      button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.75 4.09l-2.53 1.94 1.01 3.04-2.6-1.88-2.6 1.88 1.01-3.04-2.53-1.94h3.12L13.63 1l1 3.09h3.12M21.25 11l-1.83 1.4.67 2.16-1.84-1.34-1.84 1.34.67-2.16L15.25 11h2.27l.7-2.16.7 2.16h2.33M12 22a10 10 0 0 1-3.4-19.4A8.5 8.5 0 0 0 20.6 15.4 10 10 0 0 1 12 22z"/></svg>';
+      button.addEventListener("click", (e) => { e.stopPropagation(); openPanel(); });
+      document.body.appendChild(button);
+    }
+    if (button) {
+      button.style.display = show ? "flex" : "none";
+      button.title = "Bildschirmschoner: " + label(minutes);
+      if (!show) closePanel();
+    }
+  };
+
+  window.addEventListener("location-changed", () => setTimeout(updateButton, 50));
+  updateButton();
+})();

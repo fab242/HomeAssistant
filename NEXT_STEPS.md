@@ -17,3 +17,9 @@
 - [ ] Dashboard sowie System-Popup nach Neuladen auf Desktop, iPad und iPhone visuell und funktional prüfen.
 - [ ] Bei späterer Gestaltung die unveränderte Baseline `home-flex/dashboard.json` als Referenz verwenden, Änderungen differenziert testen und in Home Assistant gesondert freigeben.
 - [ ] Bei Bedarf externe HACS-/Integrationsressourcen und nicht exportierte Laufzeitbilder auf ihre Wiederherstellbarkeit prüfen.
+
+## Home Flex – Bildschirmschoner (29.10.2026)
+- [ ] Pull Request prüfen; Merge nach `main` nur nach ausdrücklicher Freigabe.
+- [ ] **Separate HA-Freigabe nötig:** `home-flex-ring.js` (v1.4.0) und `home-flex-screensaver.js` nach `www/` kopieren; Ressourcen `/local/home-flex-ring.js?v=1.4.0` aktualisieren und `/local/home-flex-screensaver.js?v=1.0.0` registrieren; Dashboard vollständig neu laden.
+- [ ] Im Browser prüfen: Start nach 1 Min., Ring läuft vollflächig über Seitenmenü und Kopfleiste, Berührung beendet ihn ohne Kachelaktion, Mond-Knopf überdeckt keine Kachel, auf dem Handy erscheint weder Knopf noch Schoner, andere Dashboards unberührt.
+- [ ] Bei OLED-Wandtablets Einbrennen beachten; ggf. später Abdunkeln ergänzen.
