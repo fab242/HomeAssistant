@@ -35,7 +35,7 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 
 ## Home Flex – Bildschirmschoner live und Abdunkeln (29.10.2026)
 - **In der laufenden HA-Instanz eingespielt (nach Freigabe, per HA-MCP):** `www/home-flex-ring.js` v1.4.0 (9505 Byte) und `www/home-flex-screensaver.js` v1.0.0 (8491 Byte), Größen mit `main` identisch. Ring-Ressource `c2db17d7…` auf `/local/home-flex-ring.js?v=1.4.0` umgestellt, Schoner als `/local/home-flex-screensaver.js?v=1.0.0` neu registriert (Ressourcen jetzt 103, vorher 102). Sicherung der alten Ring-Datei: `www/home-flex-ring.v1.3.0.bak.js`. Dashboard-Konfiguration und andere Ressourcen unverändert; kein HA-Neustart.
-- **Nicht geprüft:** Verhalten im echten Browser (Dashboard vollständig neu laden nötig). Der Hauptzweig `main` enthält Schoner v1.0.0; Schoner v1.1.0 (Abdunkeln) ist nur in dem zugehörigen PR und **nicht** in HA.
+- **Nicht geprüft:** Verhalten im echten Browser (Dashboard vollständig neu laden nötig). [Überholt] Damals enthielt `main` Schoner v1.0.0 und v1.1.0 war nur im PR; seit dem 29.10.2026 sind alle späteren Versionen gemergt und in HA eingespielt (aktuell siehe die neuesten Abschnitte unten).
 - Neu im PR: Schoner v1.1.0 – nach 2 Minuten Schoner zusätzlich abdunkeln (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät). Logiktests mit Attrappen bestanden.
 
 ## Home Flex – Schoner v1.1.1: Mond-Knopf in der Kopfleiste (29.10.2026)
@@ -59,3 +59,7 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Meldung: Schoner erschien auf dem Gerät des Nutzers schwarz statt weiß. Ursache (aus dem Code, nicht gemessen): Der Hintergrund wurde aus dem Theme des Browsers gelesen (`--lovelace-background` bzw. `--primary-background-color`); im Dunkelmodus ergibt das Dunkel.
 - Änderung: Schoner übergibt einen festen hellen Hintergrund `#e9edf1` (Dashboard-Weiß) an `setFullscreen(on, bg)`; Ring v1.4.1 nimmt den optionalen Parameter (ohne Angabe wie bisher). Auch der Ersatz-Hintergrund ohne Ring ist fest hell. Das Dashboard selbst bleibt unverändert; Abdunkeln nach 2 Minuten bleibt.
 - Logiktests mit Attrappen bestanden. Anzeige im Dunkelmodus nicht nachgestellt.
+
+## Home Flex – Schoner v1.1.6: Mond-Knopf neben dem System-Knopf (29.10.2026)
+- Auf Nutzerwunsch: Der Mond-Knopf sitzt nicht mehr in der Kopfleiste, sondern direkt links neben dem festen System-Knopf (`#home-flex-system-floating-button`, 40×40 px): gleiche Höhe und Größe, 8 px Abstand; Position wird aus der Lage des System-Knopfs berechnet (Takt 5 s, Größenänderung, Seitenwechsel). Ohne System-Knopf feste Standardposition oben rechts.
+- Die Kopfleisten-Logik (ha-dropdown, MutationObserver) ist entfernt. Logiktests mit Attrappen bestanden. Zwei veraltete Aussagen („v1.1.0 nur im PR/nicht in HA“) sind als überholt markiert.
