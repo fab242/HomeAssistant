@@ -75,3 +75,6 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Neu: Spielt `media_player.spotify_flex_player` (wie Spotify Flex Flow Card), zeigt der Schoner mittig eine neumorphe Karte: Cover, Titel, Künstler, Album, dezenter Fortschrittsbalken mit verstrichener Zeit und Restzeit (sekündlich aus `media_position`/`media_position_updated_at` hochgerechnet). Bei Pause/Stop nach 3 s ausgeblendet. Nur lesend über das `hass`-Objekt der Seite, keine Dienstaufrufe.
 - Einstellfeld: „Musik anzeigen (Spotify Flex)“ An/Aus pro Gerät (Standard An). Kein Verschieben gegen Einbrennen (Nutzerentscheidung); Abdunkeln nach 2 Min. liegt über der Karte.
 - Logiktests mit Attrappen bestanden (Texte, Cover, Zeiten, Pause, Wecken, idle).
+
+## Home Flex – Schoner v1.2.1: Musik im Ring ohne Rahmen (29.10.2026)
+- Auf Nutzerwunsch: Musik-Anzeige ohne eigenen Kartenhintergrund/-schatten; Cover mit weichem Neumorph-Schatten statt vertieftem Rand. Größe aus der Ring-Ellipse (rx 0,40 / ry 0,27) berechnet: Cover = 70 % der inneren Ellipsenhöhe minus Textblock (80–360 px), bei Fenstergröße neu. Beispiele: 1920×950 → Cover 247 px, 1024×768 → 178 px.

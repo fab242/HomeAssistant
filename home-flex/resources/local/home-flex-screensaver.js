@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.2.0
+/* Home Flex: Bildschirmschoner v1.2.1
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.2.1: Musik-Anzeige ohne Kartenrahmen, Größe aus der Ring-Ellipse berechnet (passt in den Kreis).
    - 1.2.0: Musik-Anzeige: spielt media_player.spotify_flex_player, zeigt der Schoner mittig eine neumorphe Karte
      (Cover, Titel, Künstler, Album, Fortschritt mit verstrichener Zeit und Restzeit) – nur lesend, pro Gerät abschaltbar.
    - 1.1.8: Ersatzposition ohne System-Knopf 8 px unter der Kopfleiste (wie System-Knopf v1.1.2).
@@ -81,18 +82,35 @@
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = String(sec % 60).padStart(2, "0");
     return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
   };
+  // ohne eigenen Rahmen: Cover, Texte und Balken stehen direkt im Ring
   const MUSIC_CARD = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;pointer-events:none;"
-    + "width:min(340px,78vw);padding:20px 20px 16px;border-radius:32px;background:#e9edf1;color:#3d4d48;box-sizing:border-box;"
-    + "box-shadow:-10px -10px 24px #ffffff,10px 10px 24px #c6cbd1;font:14px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);"
+    + "width:275px;color:#3d4d48;box-sizing:border-box;font:14px/1.35 var(--paper-font-body1_-_font-family,system-ui,sans-serif);"
     + "display:none;transition:opacity .6s ease;";
+  // Größe aus derselben Ellipse, die der Ring im Vollbild zeichnet (home-flex-ring.js: rx 0.40, ry 0.27)
+  const musicSize = (w, h) => {
+    const RX = Math.min(w, h * 1.9) * 0.40, RY = Math.min(h, w * 0.75) * 0.27;
+    const cover = Math.round(Math.max(80, Math.min(360, 2 * RY * 0.70 - 112)));
+    const width = Math.round(Math.min(cover * 1.25, RX * 1.3));
+    return { cover, width };
+  };
+  const layoutMusic = () => {
+    if (!musicEl) return;
+    const { cover, width } = musicSize(window.innerWidth || 1024, window.innerHeight || 768);
+    const key = cover + "x" + width;
+    if (musicEl.dataset.size === key) return;
+    musicEl.dataset.size = key;
+    musicEl.style.width = width + "px";
+    musicEl.__parts.coverBox.style.width = cover + "px";
+    musicEl.__parts.coverBox.style.height = cover + "px";
+  };
   const LINE = (size, weight, color) => `font-size:${size}px;font-weight:${weight};color:${color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;`;
   const buildMusic = () => {
     const el = document.createElement("div");
     el.id = "home-flex-screensaver-music";
     el.style.cssText = MUSIC_CARD;
     const cover = document.createElement("div");
-    cover.style.cssText = "width:100%;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#e9edf1;"
-      + "box-shadow:inset 4px 4px 10px #c6cbd1,inset -4px -4px 10px #ffffff;margin-bottom:16px;";
+    cover.style.cssText = "width:220px;height:220px;border-radius:18px;overflow:hidden;background:#e9edf1;margin:0 auto 12px;"
+      + "box-shadow:-6px -6px 14px #ffffff,6px 6px 14px #c6cbd1;";
     const img = document.createElement("img");
     img.alt = ""; img.dataset.role = "cover";
     img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
@@ -111,7 +129,7 @@
     const remain = mk("remain", "");
     prog.appendChild(elapsed); prog.appendChild(track); prog.appendChild(remain);
     [cover, title, artist, album, prog].forEach((c) => el.appendChild(c));
-    el.__parts = { img, title, artist, album, elapsed, fill, remain };
+    el.__parts = { img, title, artist, album, elapsed, fill, remain, coverBox: cover };
     document.body.appendChild(el);
     return el;
   };
@@ -129,6 +147,7 @@
     }
     musicIdleSince = 0;
     if (!musicEl) musicEl = buildMusic();
+    layoutMusic();
     const a = st.attributes || {}, p = musicEl.__parts;
     const pic = a.entity_picture || "";
     if (p.img.dataset.src !== pic) { p.img.dataset.src = pic; if (pic) p.img.src = pic; else p.img.style.visibility = "hidden"; }
