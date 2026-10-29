@@ -26,3 +26,9 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - **6 Inline-Module** geprüft, davon **5** erstmals unter `home-flex/resources/inline/` übernommen; das sechste (neumorphe Dialoge) entspricht exakt der bereits versionierten Datei `home-flex/dialogs/home-flex-neumorphic-dialogs.js`.
 - **2** lokale Home-Flex-JavaScript-Dateien aus `www/` versioniert. Metadaten von **102** instanzweit registrierten Lovelace-Ressourcen und **28** im Dashboard vorkommenden Custom-Kartentypen im Manifest dokumentiert.
 - JSON-Vollständigkeit, JavaScript-Syntax und typische Geheimnis-/E-Mail-Muster vor dem Commit geprüft. Visuelle Prüfung und Live-Einspielung sind weiterhin offen; HACS-/Fremdmodule und Laufzeitbilder wurden nicht kopiert.
+
+## Home Flex – Bildschirmschoner (29.10.2026)
+- Auf Branch `feature/home-flex-bildschirmschoner` (Pull Request, **nicht gemergt**): neues Modul `home-flex/resources/local/home-flex-screensaver.js` v1.0.0 und `home-flex-ring.js` v1.4.0 (kleine, abwärtskompatible Schnittstelle `window.homeFlexRing.setFullscreen`).
+- Verhalten: Start nach einstellbarer Ruhezeit (Standard 10 Min., 0 = aus, pro Gerät im Browser gespeichert, Einstellung über Mond-Knopf unten links); zeigt den aktuellen Hintergrund (animierter Ring + konfigurierte Hintergrundfarbe); läuft **nicht auf dem Handy** (kürzere Bildschirmseite < 600 px) und nur unter `/dashboard-home-flex`; erste Berührung beendet ihn, ohne darunterliegende Kacheln auszulösen.
+- Geprüft: JavaScript-Syntax und Logiktests mit Attrappen (Startzeit, Zurücksetzen bei Aktivität, Handy-Sperre, Aus, Standardwert, Wecken).
+- **Nicht geprüft:** Verhalten im echten Browser/Dashboard. **Nichts in der laufenden HA-Instanz geändert**; Ressource nicht kopiert oder registriert.

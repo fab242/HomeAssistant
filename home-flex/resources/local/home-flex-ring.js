@@ -1,6 +1,8 @@
 /* Home Flex: animierter Hintergrund – fließender Schleier-Ring (eigene Nachbildung, Canvas)
    Nur im Dashboard /dashboard-home-flex, liegt hinter allen Kacheln, Klicks gehen durch.
-   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.3.0 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü */
+   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.4.0 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü.
+   Neu in 1.4.0: window.homeFlexRing.setFullscreen(on) – für den Bildschirmschoner (home-flex-screensaver.js);
+   zeigt denselben Ring vollflächig über allem, mit dem aktuell konfigurierten Dashboard-Hintergrund. */
 (() => {
   const BASE = "/dashboard-home-flex";
   const CFG = {
@@ -51,6 +53,7 @@
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
   let done = false;
+  let full = false;                                        // Bildschirmschoner: vollflächig über allem
   // Zeit läuft normal, bremst am Ende weich ab und bleibt dann stehen
   const timeAt = (real) => {
     const T1 = CFG.intro + CFG.flow, S = CFG.settle;
@@ -71,7 +74,7 @@
     ctx.clearRect(0, 0, w, h);
     // Mitte und Größe nach dem sichtbaren Dashboard-Bereich (ohne Seitenmenü und Kopfleiste)
     let L = 0, T = 0, AW = w, AH = h;
-    if (host && host.isConnected) {
+    if (host && host.isConnected && !full) {
       const r = host.getBoundingClientRect();
       L = Math.max(0, r.left); T = Math.max(0, r.top);
       AW = Math.max(1, Math.min(w, r.right) - L); AH = Math.max(1, h - T);
@@ -150,6 +153,27 @@
     if (reduce) { t0 = performance.now() - 1e6; done = true; draw(performance.now(), true); return; }
     if (fresh) { t0 = performance.now(); last = 0; done = false; raf = requestAnimationFrame(draw); }
     else if (done) draw(performance.now(), true);
+  };
+
+
+  // Hintergrund des Dashboards so lesen, wie Home Assistant ihn gerade anwendet (Theme bzw. --lovelace-background)
+  const currentBackground = () => {
+    try {
+      const cs = getComputedStyle(host.getRootNode().host);
+      return cs.getPropertyValue("--lovelace-background").trim() || cs.getPropertyValue("--primary-background-color").trim() || "#e9edf1";
+    } catch (_) { return "#e9edf1"; }
+  };
+  window.homeFlexRing = {
+    version: "1.4.0",
+    ready: () => !!(canvas && canvas.isConnected),
+    setFullscreen(on) {
+      if (!canvas || !canvas.isConnected) return false;
+      full = !!on;
+      canvas.style.cssText = full ? `z-index:2147483000;pointer-events:auto;cursor:none;background:${currentBackground()};` : "";
+      resize();
+      draw(performance.now(), true);
+      return true;
+    },
   };
 
   window.addEventListener("resize", resize);
