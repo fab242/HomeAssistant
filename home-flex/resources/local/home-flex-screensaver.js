@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.3
+/* Home Flex: Bildschirmschoner v1.1.4
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
      wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - 1.1.4: Knopf „Jetzt starten“ im Einstellfeld startet den Schoner sofort (auch bei „Aus“); der eigene Klick weckt ihn nicht (300 ms Schonfrist).
    - 1.1.3: Der „+“ liegt in HA als Auslöser in einem ha-dropdown; der Mond wurde bisher in dessen Menü eingefügt (unsichtbar). Jetzt vor dem Dropdown in der Kopfleiste.
    - 1.1.2: Knopf bleibt in der Kopfleiste stehen (MutationObserver setzt ihn nach HA-Neuaufbau sofort wieder ein; Wechsel in den Float-Modus erst nach 10 s ohne „+“).
    - 1.1.1: Knopf in die Kopfleiste verlegt; Klick auf eine Auswahl im Einstellfeld schloss das Feld und warf einen Fehler (behoben). */
@@ -57,6 +58,7 @@
   let active = false;
   let fallback = null;
   let button = null, panel = null;
+  let armAt = 0;                                       // bis dahin weckt keine Eingabe (der Startklick selbst)
 
   /* ---------- Schoner ---------- */
   const start = () => {
@@ -72,6 +74,7 @@
     }
     active = true;
     startedAt = Date.now();
+    armAt = startedAt + 300;
     if (button) button.style.display = "none";
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
     mx = null; my = null;
@@ -91,9 +94,10 @@
   };
 
   // Die erste Eingabe beendet nur den Schoner und erreicht keine Kachel darunter
-  const wakeEvent = (e) => { e.stopPropagation(); e.preventDefault(); stop(); };
+  const wakeEvent = (e) => { e.stopPropagation(); e.preventDefault(); if (Date.now() < armAt) return; stop(); };
   let mx = null, my = null;
   const wakeMove = (e) => {
+    if (Date.now() < armAt) return;
     if (mx === null) { mx = e.clientX; my = e.clientY; return; }
     if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 12) { mx = null; my = null; e.stopPropagation(); stop(); }
   };
@@ -141,6 +145,10 @@
     sub.style.cssText = "color:#6f7c78;font-size:12px;margin-bottom:10px;";
     sub.textContent = "Startet nach Ruhezeit – gilt nur für dieses Gerät.";
     panel.append(title, sub);
+    const go = document.createElement("button");
+    go.type = "button"; go.textContent = "Jetzt starten"; go.style.cssText = CHIP(false) + "margin-bottom:12px;font-weight:650;";
+    go.addEventListener("click", () => { start(); });
+    panel.appendChild(go);
     const row = document.createElement("div");
     [0, ...PRESETS].forEach((n) => {
       const b = document.createElement("button");

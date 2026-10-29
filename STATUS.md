@@ -50,3 +50,7 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 ## Home Flex – Schoner v1.1.3: Mond-Knopf sichtbar (29.10.2026)
 - Ursache (im Browser gemessen, nur lesend): Der „+“ der Kopfleiste ist in Home Assistant der Auslöser (`slot="trigger"`) eines `ha-dropdown`. Der Mond wurde bisher in dieses Menü eingefügt und war dort unsichtbar (0×0 px) – seit v1.1.1.
 - Änderung: Anker ist jetzt das `ha-dropdown`; der Mond sitzt direkt davor in der Kopfleiste. Im geladenen Dashboard per Einzeltest geprüft: sichtbar, 48×48 px, unmittelbar links neben dem „+“ (Testelement danach entfernt). Logiktests mit Attrappen bestanden.
+
+## Home Flex – Schoner v1.1.4: Sofort-Start (29.10.2026)
+- Neu: Knopf „Jetzt starten“ oben im Einstellfeld (Mond-Knopf). Startet den Schoner sofort, auch bei Einstellung „Aus“. Der eigene Klick weckt ihn nicht (300 ms Schonfrist); danach weckt jede Eingabe wie gewohnt. Auf dem Handy weiterhin inaktiv.
+- Logiktests mit Attrappen bestanden (Sofortstart bei „Aus“, Startklick weckt nicht, danach Wecken). Echter Start im Browser: siehe Live-Prüfung unten bzw. NEXT_STEPS.
