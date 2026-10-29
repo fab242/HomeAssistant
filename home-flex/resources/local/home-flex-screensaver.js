@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.1.4
+/* Home Flex: Bildschirmschoner v1.1.5
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf in der Home-Assistant-Kopfleiste direkt links neben dem „+“ (nur auf Tablet/PC);
      wird die Leiste nicht gefunden, sitzt er fest oben rechts links neben dem System-Knopf.
+   - 1.1.5: Schoner-Hintergrund fest hell (#e9edf1, Dashboard-Weiß), unabhängig vom Theme des Browsers (vorher Theme-Farbe, im Dunkelmodus schwarz). Braucht Ring >= 1.4.1.
    - 1.1.4: Knopf „Jetzt starten“ im Einstellfeld startet den Schoner sofort (auch bei „Aus“); der eigene Klick weckt ihn nicht (300 ms Schonfrist).
    - 1.1.3: Der „+“ liegt in HA als Auslöser in einem ha-dropdown; der Mond wurde bisher in dessen Menü eingefügt (unsichtbar). Jetzt vor dem Dropdown in der Kopfleiste.
    - 1.1.2: Knopf bleibt in der Kopfleiste stehen (MutationObserver setzt ihn nach HA-Neuaufbau sofort wieder ein; Wechsel in den Float-Modus erst nach 10 s ohne „+“).
@@ -23,6 +24,7 @@
   const DIM_LEVELS = [100, 60, 35];
   const DEFAULT_DIM = 35;
   const DEFAULT_MIN = 10;
+  const SAVER_BG = "#e9edf1";                          // fester heller Hintergrund, unabhängig vom Browser-Theme
   const PRESETS = [1, 2, 5, 10, 15, 30, 60];
   const MAX_MIN = 240;
 
@@ -65,11 +67,10 @@
     if (active || !enabledHere() || document.hidden) return;
     if (panel) closePanel();
     const ring = window.homeFlexRing;
-    if (!(ring && ring.setFullscreen(true))) {
+    if (!(ring && ring.setFullscreen(true, SAVER_BG))) {
       // Ohne Ring (alte Version/noch nicht bereit): einfarbige Fläche im Hintergrundton
       fallback = document.createElement("div");
-      const bg = getComputedStyle(document.documentElement).getPropertyValue("--primary-background-color").trim() || "#e9edf1";
-      fallback.style.cssText = `position:fixed;inset:0;z-index:2147483000;cursor:none;background:${bg};`;
+      fallback.style.cssText = `position:fixed;inset:0;z-index:2147483000;cursor:none;background:${SAVER_BG};`;
       document.body.appendChild(fallback);
     }
     active = true;
