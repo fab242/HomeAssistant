@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.2.2
+/* Home Flex: Bildschirmschoner v1.2.3
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,8 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.2.3: Zucken stärker und einstellbar (Leicht/Mittel/Stark), Taktlage verschiebbar (±25/100 ms, ½ Schlag), pro Gerät;
+     „Takt einstellen“ startet den Schoner mit offenem Einstellfeld (Klicks darin wecken nicht). Braucht Ring >= 1.5.1.
    - 1.2.2: Ring zuckt im Takt (Ring >= 1.5.0): Tempo/Taktstart aus beat_bpm/beat_offset_ms des Spotify-Flex-Players,
      nur bei beat_confidence >= 0,3 und laufender Wiedergabe; ohne Taktdaten kein Zucken.
    - 1.2.1: Musik-Anzeige ohne Kartenrahmen, Größe aus der Ring-Ellipse berechnet (passt in den Kreis).
@@ -36,7 +38,12 @@
   const STORE_MUSIC = "homeFlexScreensaverMusic";        // "0" = Musik-Anzeige aus
   const MUSIC_HIDE_MS = 3000;                            // nach Pause/Stop so lange warten, dann ausblenden
   const BEAT_MIN_CONF = 0.3;                             // darunter kein Zucken (unsicherer Takt)
-  const BEAT_DECAY_MS = 110;                             // so schnell klingt ein Schlag ab
+  const BEAT_DECAY_MS = 160;                             // so schnell klingt ein Schlag ab
+  const STORE_SHIFT = "homeFlexBeatShiftMs";             // Taktlage verschieben (ms, pro Gerät)
+  const STORE_HALF = "homeFlexBeatHalf";                 // "1" = um einen halben Schlag versetzt
+  const STORE_GAIN = "homeFlexBeatGain";                 // leicht | mittel | stark
+  const GAINS = { leicht: 0.35, mittel: 0.65, stark: 1 };
+  const GAIN_LABEL = { leicht: "Leicht", mittel: "Mittel", stark: "Stark" };
   const SAVER_BG = "#e9edf1";                          // fester heller Hintergrund, unabhängig vom Browser-Theme
   const PRESETS = [1, 2, 5, 10, 15, 30, 60];
   const MAX_MIN = 240;
@@ -66,6 +73,8 @@
   const writeDim = (n) => { try { localStorage.setItem(STORE_DIM, String(n)); } catch (_) { /* Speicher gesperrt */ } };
   const readMusic = () => { try { return localStorage.getItem(STORE_MUSIC) !== "0"; } catch (_) { return true; } };
   const writeMusic = (on) => { try { localStorage.setItem(STORE_MUSIC, on ? "1" : "0"); } catch (_) { /* Speicher gesperrt */ } };
+  const readKey = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } };
+  const writeKey = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) { /* Speicher gesperrt */ } };
 
   let minutes = readMin();
   let dimPct = readDim();
@@ -77,6 +86,10 @@
   let button = null, panel = null;
   let armAt = 0;                                       // bis dahin weckt keine Eingabe (der Startklick selbst)
   let musicOn = readMusic();
+  let beatShift = Math.max(-1000, Math.min(1000, Math.round(Number(readKey(STORE_SHIFT, 0)) || 0)));
+  let beatHalf = readKey(STORE_HALF, "0") === "1";
+  let beatGain = GAINS[readKey(STORE_GAIN, "stark")] !== undefined ? readKey(STORE_GAIN, "stark") : "stark";
+  let tuning = false;                                    // Schoner zum Einstellen: Einstellfeld bleibt offen
   let musicEl = null, musicTimer = 0, musicIdleSince = 0;
 
   /* ---------- Musik-Anzeige (nur lesend aus dem hass-Objekt der Seite) ---------- */
@@ -171,31 +184,33 @@
 
   /* ---------- Takt (nur lesend: Tempo und Taktstart in Titelposition) ---------- */
   // Liefert 0…1: 1 genau auf dem Schlag, klingt danach schnell ab. Ohne sichere Taktdaten 0.
-  const beatLevel = (st, nowMs) => {
+  const beatLevel = (st, nowMs, shift = 0, half = false) => {
     if (!st || st.state !== "playing") return 0;
     const a = st.attributes || {};
     const bpm = Number(a.beat_bpm), conf = Number(a.beat_confidence);
     if (!(bpm >= 40 && bpm <= 240) || !(conf >= BEAT_MIN_CONF)) return 0;
-    const offset = Number(a.beat_offset_ms) || 0;
+    let offset = (Number(a.beat_offset_ms) || 0) + (Number(shift) || 0);
     let pos = (Number(a.media_position) || 0) * 1000;
     const upd = Date.parse(a.media_position_updated_at || "");
     if (Number.isFinite(upd)) pos += Math.max(0, nowMs - upd);
     const period = 60000 / bpm;
+    if (half) offset += period / 2;
     const since = (((pos - offset) % period) + period) % period;   // ms seit dem letzten Schlag
     return Math.exp(-since / BEAT_DECAY_MS);
   };
   const pulseNow = () => {
     if (!active || !musicOn) return 0;
     const hass = getHass();
-    return beatLevel(hass && hass.states ? hass.states[PLAYER] : null, Date.now());
+    return beatLevel(hass && hass.states ? hass.states[PLAYER] : null, Date.now(), beatShift, beatHalf);
   };
   const setRingPulse = (on) => {
-    try { const ring = window.homeFlexRing; if (ring && typeof ring.setPulse === "function") ring.setPulse(on ? pulseNow : null); } catch (_) { /* Ring ohne Takt */ }
+    try { const ring = window.homeFlexRing; if (ring && typeof ring.setPulse === "function") ring.setPulse(on ? pulseNow : null, GAINS[beatGain]); } catch (_) { /* Ring ohne Takt */ }
   };
 
   /* ---------- Schoner ---------- */
-  const start = () => {
+  const start = (tune = false) => {
     if (active || !enabledHere() || document.hidden) return;
+    tuning = tune === true;
     if (panel) closePanel();
     const ring = window.homeFlexRing;
     if (!(ring && ring.setFullscreen(true, SAVER_BG))) {
@@ -211,7 +226,7 @@
     updateMusic();
     musicTimer = setInterval(updateMusic, 1000);
     setRingPulse(true);
-    if (button) button.style.display = "none";
+    if (tuning) { updateButton(); openPanel(); } else if (button) button.style.display = "none";
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.addEventListener(t, wakeEvent, { capture: true, passive: false }));
     mx = null; my = null;
     window.addEventListener("pointermove", wakeMove, true);
@@ -223,6 +238,8 @@
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.removeEventListener(t, wakeEvent, true));
     window.removeEventListener("pointermove", wakeMove, true);
     setRingPulse(false);
+    if (tuning && panel) closePanel();
+    tuning = false;
     try { window.homeFlexRing && window.homeFlexRing.setFullscreen(false); } catch (_) { /* Ring schon entfernt */ }
     if (fallback) { fallback.remove(); fallback = null; }
     if (dimEl) { dimEl.remove(); dimEl = null; }
@@ -233,10 +250,17 @@
   };
 
   // Die erste Eingabe beendet nur den Schoner und erreicht keine Kachel darunter
-  const wakeEvent = (e) => { e.stopPropagation(); e.preventDefault(); if (Date.now() < armAt) return; stop(); };
+  const inSettings = (e) => {
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [e.target];
+    return (panel && path.includes(panel)) || (button && path.includes(button));
+  };
+  const wakeEvent = (e) => {
+    if (tuning && inSettings(e)) return;               // Einstellen: Klicks im Feld/auf dem Mond wecken nicht
+    e.stopPropagation(); e.preventDefault(); if (Date.now() < armAt) return; stop();
+  };
   let mx = null, my = null;
   const wakeMove = (e) => {
-    if (Date.now() < armAt) return;
+    if (tuning || Date.now() < armAt) return;
     if (mx === null) { mx = e.clientX; my = e.clientY; return; }
     if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 12) { mx = null; my = null; e.stopPropagation(); stop(); }
   };
@@ -287,6 +311,13 @@
     go.type = "button"; go.textContent = "Jetzt starten"; go.style.cssText = CHIP(false) + "margin-bottom:12px;font-weight:650;";
     go.addEventListener("click", () => { start(); });
     panel.appendChild(go);
+    if (!active) {
+      const tune = document.createElement("button");
+      tune.type = "button"; tune.textContent = "Takt einstellen"; tune.style.cssText = CHIP(false) + "margin-bottom:12px;";
+      tune.title = "Startet den Schoner, das Einstellfeld bleibt offen";
+      tune.addEventListener("click", () => { start(true); });
+      panel.appendChild(tune);
+    }
     const row = document.createElement("div");
     [0, ...PRESETS].forEach((n) => {
       const b = document.createElement("button");
@@ -332,6 +363,39 @@
       musRow.appendChild(b);
     });
     panel.appendChild(musRow);
+    // Takt: Stärke und Lage
+    const pulseTitle = document.createElement("div");
+    pulseTitle.style.cssText = "color:#6f7c78;font-size:12px;margin:4px 0 8px;";
+    pulseTitle.textContent = "Zucken im Takt";
+    panel.appendChild(pulseTitle);
+    const gainRow = document.createElement("div");
+    Object.keys(GAINS).forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = GAIN_LABEL[k]; b.style.cssText = CHIP(k === beatGain);
+      b.addEventListener("click", () => { beatGain = k; writeKey(STORE_GAIN, k); if (active) setRingPulse(true); renderPanel(); });
+      gainRow.appendChild(b);
+    });
+    panel.appendChild(gainRow);
+    const shiftTitle = document.createElement("div");
+    shiftTitle.style.cssText = "color:#6f7c78;font-size:12px;margin:4px 0 8px;";
+    shiftTitle.textContent = `Takt verschieben: ${beatShift > 0 ? "+" : ""}${beatShift} ms${beatHalf ? " · ½ Schlag" : ""}`;
+    panel.appendChild(shiftTitle);
+    const shiftRow = document.createElement("div");
+    [[-100, "−100"], [-25, "−25"], [25, "+25"], [100, "+100"]].forEach(([d, txt]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = txt; b.style.cssText = CHIP(false);
+      b.addEventListener("click", () => { beatShift = Math.max(-1000, Math.min(1000, beatShift + d)); writeKey(STORE_SHIFT, beatShift); renderPanel(); });
+      shiftRow.appendChild(b);
+    });
+    const half = document.createElement("button");
+    half.type = "button"; half.textContent = "½ Schlag"; half.style.cssText = CHIP(beatHalf);
+    half.addEventListener("click", () => { beatHalf = !beatHalf; writeKey(STORE_HALF, beatHalf ? "1" : "0"); renderPanel(); });
+    shiftRow.appendChild(half);
+    const reset = document.createElement("button");
+    reset.type = "button"; reset.textContent = "0"; reset.style.cssText = CHIP(beatShift === 0 && !beatHalf);
+    reset.addEventListener("click", () => { beatShift = 0; beatHalf = false; writeKey(STORE_SHIFT, 0); writeKey(STORE_HALF, "0"); renderPanel(); });
+    shiftRow.appendChild(reset);
+    panel.appendChild(shiftRow);
   };
 
   const setMinutes = (n) => { minutes = n; writeMin(n); lastActivity = Date.now(); updateButton(); };
@@ -381,11 +445,12 @@
       const vw = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth || 0;
       css += `top:${Math.round(r.top)}px;right:${Math.round(vw - r.left + 8)}px;width:${Math.round(r.height)}px;height:${Math.round(r.height)}px;`;
     }
+    if (active) css += "z-index:2147483003;opacity:1;";   // beim Einstellen über dem Schoner
     if (button.dataset.pos !== css) { button.style.cssText = css; button.dataset.pos = css; }
   };
 
   const updateButton = () => {
-    const show = enabledHere() && !active;
+    const show = enabledHere() && (!active || tuning);
     if (!show) { if (button && !active) removeButton(); else if (button) button.style.display = "none"; return; }
     if (!document.body) return;
     if (!button || !button.isConnected) { removeButton(); button = makeButton(); }
