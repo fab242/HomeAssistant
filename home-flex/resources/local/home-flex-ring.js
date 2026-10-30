@@ -1,6 +1,7 @@
 /* Home Flex: animierter Hintergrund – fließender Schleier-Ring (eigene Nachbildung, Canvas)
    Nur im Dashboard /dashboard-home-flex, liegt hinter allen Kacheln, Klicks gehen durch.
-   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.5.0 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü.
+   Einflug beim Laden des Dashboards, danach fließt der Ring endlos. v1.5.1 – mittig im Dashboard-Bereich, auch bei offenem Seitenmenü.
+   Neu in 1.5.1: setPulse(fn, gain) – Stärke 0…1 (Standard 1); Ausschlag deutlich größer.
    Neu in 1.5.0: setPulse(fn) – fn() liefert 0…1 (Schlag); die Bänder schlagen kurz weiter aus und leuchten auf.
    Neu in 1.4.1: setFullscreen(on, bg) – optionaler fester Hintergrund (sonst Theme-Farbe).
    Neu in 1.4.0: window.homeFlexRing.setFullscreen(on) – für den Bildschirmschoner (home-flex-screensaver.js);
@@ -57,6 +58,7 @@
   let done = false;
   let full = false;                                        // Bildschirmschoner: vollflächig über allem
   let pulseFn = null;                                      // Takt: liefert 0…1 (1 = genau auf dem Schlag)
+  let pulseGain = 1;                                       // Stärke des Zuckens 0…1
   // Zeit läuft normal, bremst am Ende weich ab und bleibt dann stehen
   const timeAt = (real) => {
     const T1 = CFG.intro + CFG.flow, S = CFG.settle;
@@ -85,9 +87,9 @@
     const cx = L + AW * CFG.cx, cy = T + AH * CFG.cy;
     const RX = Math.min(AW, AH * 1.9) * CFG.rx, RY = Math.min(AH, AW * 0.75) * CFG.ry;
     let pz = 0;
-    if (pulseFn) { try { pz = Math.max(0, Math.min(1, Number(pulseFn()) || 0)); } catch (_) { pz = 0; } }
-    const band = Math.min(RX, RY) * 0.13 * (1 + 0.45 * pz); // wie weit die Bänder um den Ring pendeln (+ Schlag)
-    const W = Math.min(RX, RY) * 0.32 * (1 + 0.25 * pz);    // Breite eines Seidenbands (+ Schlag)
+    if (pulseFn) { try { pz = Math.max(0, Math.min(1, Number(pulseFn()) || 0)) * pulseGain; } catch (_) { pz = 0; } }
+    const band = Math.min(RX, RY) * 0.13 * (1 + 1.2 * pz);  // wie weit die Bänder um den Ring pendeln (+ Schlag)
+    const W = Math.min(RX, RY) * 0.32 * (1 + 0.6 * pz);     // Breite eines Seidenbands (+ Schlag)
     const k = ease(t / CFG.intro);                         // 0 → 1 Einflug
     const small = w < 600;
     const steps = small ? 150 : 240;
@@ -116,7 +118,7 @@
         const f = l / (lines - 1) - 0.5;
         const edge = Math.abs(f) > 0.42;                   // Außenkanten etwas kräftiger
         const c = edge ? CFG.glow : CFG.color;
-        const al = Math.min(1, (edge ? 0.35 : 0.11) * pulse * (0.35 + 0.65 * k) * s.a * (1 + 0.6 * pz));
+        const al = Math.min(1, (edge ? 0.35 : 0.11) * pulse * (0.35 + 0.65 * k) * s.a * (1 + 1.2 * pz));
         ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${al})`;
         ctx.beginPath();
         for (let j = 0; j <= steps; j++) {
@@ -169,9 +171,14 @@
     } catch (_) { return "#e9edf1"; }
   };
   window.homeFlexRing = {
-    version: "1.5.0",
+    version: "1.5.1",
     ready: () => !!(canvas && canvas.isConnected),
-    setPulse(fn) { pulseFn = typeof fn === "function" ? fn : null; return true; },
+    setPulse(fn, gain) {
+      pulseFn = typeof fn === "function" ? fn : null;
+      const g = Number(gain);
+      pulseGain = Number.isFinite(g) ? Math.max(0, Math.min(1, g)) : 1;
+      return true;
+    },
     setFullscreen(on, bg) {
       if (!canvas || !canvas.isConnected) return false;
       full = !!on;

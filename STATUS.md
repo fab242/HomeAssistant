@@ -83,3 +83,10 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Ring: `setPulse(fn)` – fn() liefert 0…1; Bänder schlagen kurz weiter aus (+45 % Auslenkung, +25 % Breite) und leuchten auf. Kreisen unverändert.
 - Schoner: berechnet den Schlag aus `beat_bpm`/`beat_offset_ms` (Titelposition) und `media_position` des `media_player.spotify_flex_player`; nur bei `beat_confidence` ≥ 0,3 und Wiedergabe, Abklingen 110 ms. Ohne Taktdaten kein Zucken (Standard, Nutzer hat keinen Ersatzpuls gewählt).
 - Benötigt flex-lyrics-aligner 1.5.0 und Spotify Flex 1.17.4 (Taktattribute). Logiktests mit Attrappen bestanden; nicht im Browser mit echtem Takt geprüft.
+
+## Home Flex – Ring v1.5.1 / Schoner v1.2.3: Zucken einstellbar (30.10.2026)
+- Rückmeldung Nutzer: Zucken passte nicht zum Bass und war zu schwach.
+- Ring: `setPulse(fn, gain)`; Ausschlag stärker (+120 % Auslenkung, +60 % Breite, +120 % Leuchten bei voller Stärke).
+- Schoner: im Mond-Feld „Zucken im Takt“ Leicht/Mittel/Stark (0,35/0,65/1, Standard Stark), „Takt verschieben“ −100/−25/+25/+100 ms, „½ Schlag“ und „0“ (zurücksetzen); pro Gerät gespeichert. Abklingen 160 ms.
+- „Takt einstellen“ startet den Schoner mit offenem Einstellfeld; Klicks im Feld und auf dem Mond wecken dann nicht, Mausbewegung auch nicht; Klick daneben beendet.
+- Logiktests (Verschiebung, ½ Schlag, gespeicherte Stärke) bestanden.
