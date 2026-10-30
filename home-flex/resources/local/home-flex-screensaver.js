@@ -308,8 +308,9 @@
     sub.textContent = "Startet nach Ruhezeit – gilt nur für dieses Gerät.";
     panel.append(title, sub);
     const go = document.createElement("button");
-    go.type = "button"; go.textContent = "Jetzt starten"; go.style.cssText = CHIP(false) + "margin-bottom:12px;font-weight:650;";
-    go.addEventListener("click", () => { start(); });
+    go.type = "button"; go.textContent = active ? "Fertig" : "Jetzt starten"; go.style.cssText = CHIP(false) + "margin-bottom:12px;font-weight:650;";
+    // beim Einstellen: „Fertig“ schließt das Feld, der Schoner läuft normal weiter
+    go.addEventListener("click", () => { if (active) { tuning = false; closePanel(); updateButton(); } else start(); });
     panel.appendChild(go);
     if (!active) {
       const tune = document.createElement("button");
