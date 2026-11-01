@@ -38,15 +38,16 @@
 
 ## Home Flex – Schoner v1.2.4: Folge-PR zu #21 (01.11.2026)
 - [x] **Historisch abgeschlossen:** v1.2.4 aus `port/home-flex-screensaver-v1.2.4-main` wurde mit PR #23 am 01.11.2026 in `main` übernommen (Merge-Commit `f4e7828bb8a58559f76c88e65c19ce37b3949ccf`). PR #21 war bereits in `main` gemergt; PR #22 nur im Zwischenbranch `fix/home-flex-takt-fertig`. GitHub-Merge bedeutet keine automatische HA-Einspielung.
-- [x] **Historische v1.2.4-Live-Einspielplanung abgelöst** durch die nachstehende v1.3.0-Planung. Dies bestätigt **keine** bereits erfolgte HA-Einspielung von v1.2.4; aktueller HA-Live-Versionsstand ungeprüft. Die Ringdatei v1.5.1 bleibt unverändert.
+- [x] **Historische v1.2.4-Live-Einspielplanung abgelöst** durch die v1.3.0-Einspielung. Eine eigenständige HA-Einspielung von v1.2.4 ist nicht bestätigt; am 01.11.2026 wurde die zuvor live ausgelesene v1.2.3 nach gesonderter Freigabe direkt auf v1.3.0 aktualisiert. Die Ringdatei v1.5.1 blieb unverändert.
 - [ ] Echte Browserprüfung auf Tablet und Desktop: „Takt einstellen“, Änderungen der Taktlage, „Fertig“, zweiter Mond-Klick, Klick außerhalb, Mausbewegung und Touch nach beiden Abschlusswegen, normaler „Jetzt starten“-Ablauf sowie Mobile-Sperre; weiterhin Ring-/Musik-/Abdunkel-Funktion prüfen.
 
 ## Home Flex – separate Seidenlinien und Uhr v1.3.0 (01.11.2026)
 - [x] PR #24 aus `feature/home-flex-ambient-silk-clock-v1.3.0` gegen `main` erstellt; bestätigter Dateiumfang: ausschließlich Screensaver-JS, `home-flex/README.md`, `STATUS.md` und `NEXT_STEPS.md`.
-- [ ] **Merge von PR #24 nach `main` nur nach gesonderter ausdrücklicher Freigabe** und erneuter Prüfung des aktuellen GitHub-Stands.
+- [x] **PR #24 nach eigener ausdrücklicher Freigabe per Squash in `main` gemergt** (`4cf8111bbd62cc67d5f500c325e795d27724bcf9`); GitHub-Mergeergebnis und vier geänderte Dateien bestätigt.
 - [x] Originalring v1.5.1 im PR als bytegenau unverändert bestätigt (Blob-SHA `4266fe7edea095c89509f415e1830a85a7ef5d67`, identisch in `main` und PR).
-- [ ] Animation/Schoner-Lifecycle, geringe Tablet-CPU-Last, Pausen-/Wiedergabeübergänge, lokale Uhrzeit und nahtlose laufende Linien im echten Browser visuell prüfen.
-- [ ] Gegebenenfalls nach separatem Merge und **eigener HA-Live-Freigabe** ausschließlich `www/home-flex-screensaver.js` auf v1.3.0 aktualisieren, Lovelace-Ressource mit `?v=1.3.0` laden und Browser vollständig neu laden; Ringdatei nicht verändern.
-- [ ] Echte Browserabnahme auf Desktop/Tablet: keine Zusatzlinien/Uhr beim Spielen, sanfter Wechsel bei Pause/Stop mit 3-s-Frist, bestehende Spotify-Musikkarte, Beat-Pulse, Mond-/„Fertig“-Bedienung, Aufwecken und Abdunklung; `prefers-reduced-motion` sowie Ausblendung außerhalb des Home-Flex-Dashboards kontrollieren.
+- [x] **Tablet-Sichtprüfung laut Nutzer:** Uhr und Linien korrekt, 40 Sekunden nahtlos ohne Flackern, Spotify-Übergänge einschließlich etwa 3 Sekunden Pausenfrist, Aufwecken und Einstellmodus, Abdunklung nach etwa 2 Minuten und zehnminütiger Stabilitätslauf ohne auffällige Ruckler/Erwärmung; drei Start-/Aufweckzyklen bestanden (6/6 Testschritte).
+- [ ] **Technische Tablet-Performance** (CPU/GPU, Speicher, Temperatur) instrumentiert messen; zehnminütige Sichtprüfung ist kein Messwert.
+- [x] **HA-Live-Einspielung nach gesonderter Freigabe:** `www/home-flex-screensaver.js` auf v1.3.0 aktualisiert und vollständig gegen GitHub abgeglichen; bestehende Lovelace-Ressource auf `/local/home-flex-screensaver.js?v=1.3.0` umgestellt, Browser auf dem Tablet vollständig neu geladen, Originalring v1.5.1 und dessen Ressource unverändert. Alte v1.2.3-Datei vollständig gesichert als `www/home-flex-screensaver.v1.2.3.pre-v1.3.0.bak.js`.
+- [ ] **Noch offene separate Browserabnahme:** Desktop und Mobilgerät; `prefers-reduced-motion` im echten Browser; Ausblendung außerhalb des Home-Flex-Dashboards; Beat-Pulse bei echten Taktdaten. Die sechs gemeldeten Tablet-Tests ersetzen diese Prüfungen nicht.
 
-- [x] **PR #24** (https://github.com/fab242/HomeAssistant/pull/24) lesend auf Logik, GitHub-Mergefähigkeit, Dateiumfang und Ring-Hash geprüft; keine echte Browser-/Tablet- oder CI-Abnahme. Merge weiterhin nur mit eigener ausdrücklicher Freigabe, HA-Einspielung nochmals separat freizugeben.
+- [x] **PR #24** (https://github.com/fab242/HomeAssistant/pull/24) geprüft, separat freigegeben und gemergt. HA-Einspielung separat freigegeben, durchgeführt und technisch verifiziert. **Tablet-Abnahme 6/6 laut Nutzer bestanden**; keine CI-Läufe oder instrumentierten Leistungsdaten als bestanden behauptet.
