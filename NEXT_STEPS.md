@@ -46,3 +46,5 @@
 - [ ] Originalring v1.5.1 im PR erneut auf bytegenaue Unverändertheit prüfen (Blob-SHA `4266fe7edea095c89509f415e1830a85a7ef5d67`). Animation/Schoner-Lifecycle, geringe Tablet-CPU-Last, Pausen-/Wiedergabeübergänge, lokale Uhrzeit und nahtlose laufende Linien visuell prüfen.
 - [ ] Gegebenenfalls nach separatem Merge und **eigener HA-Live-Freigabe** ausschließlich `www/home-flex-screensaver.js` auf v1.3.0 aktualisieren, Lovelace-Ressource mit `?v=1.3.0` laden und Browser vollständig neu laden; Ringdatei nicht verändern.
 - [ ] Echte Browserabnahme auf Desktop/Tablet: keine Zusatzlinien/Uhr beim Spielen, sanfter Wechsel bei Pause/Stop mit 3-s-Frist, bestehende Spotify-Musikkarte, Beat-Pulse, Mond-/„Fertig“-Bedienung, Aufwecken und Abdunklung; `prefers-reduced-motion` sowie Ausblendung außerhalb des Home-Flex-Dashboards kontrollieren.
+
+- [ ] **PR #24** (https://github.com/fab242/HomeAssistant/pull/24) unabhängig prüfen; Merge nach `main` ausschließlich nach separater ausdrücklicher Freigabe. Danach eigene HA-Freigabe erforderlich.
