@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.2.4
+/* Home Flex: Bildschirmschoner v1.3.0
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,8 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.3.0: Nur bei pausierter/gestoppter Musik zusätzliche feine, durchgehend fließende Seidenlinien und dezente Uhr,
+     als separate Ebene. Originalring bleibt unverändert.
    - 1.2.4: Einstellmodus mit „Fertig“ oder erneutem Mond-Klick beenden; Schoner läuft weiter.
    - 1.2.3: Zucken stärker und einstellbar (Leicht/Mittel/Stark), Taktlage verschiebbar (±25/100 ms, ½ Schlag), pro Gerät;
      „Takt einstellen“ startet den Schoner mit offenem Einstellfeld (Klicks darin wecken nicht). Braucht Ring >= 1.5.1.
@@ -93,6 +95,168 @@
   let tuning = false;                                    // Schoner zum Einstellen: Einstellfeld bleibt offen
   let musicEl = null, musicTimer = 0, musicIdleSince = 0;
 
+
+  /* ---------- Ambient-Seidenlinien (nur Schoner, Originalring bleibt unverändert) ---------- */
+  const AMBIENT_PERIOD = 12;                          // Bewegung ohne Neustart; Sinusphase schließt nahtlos
+  const AMBIENT_FPS = 20;                            // eigene, begrenzte Zeichenrate
+  const AMBIENT_WISPS = [
+    { start: 3.20, span: 1.95, rx: 475, ry: 215, phase: .50, width: 44, alpha: 1.00 },
+    { start: 4.78, span: 1.55, rx: 485, ry: 205, phase: 1.74, width: 40, alpha: .84 },
+    { start: .16, span: 1.85, rx: 480, ry: 204, phase: 2.85, width: 45, alpha: .94 },
+    { start: 1.25, span: 1.75, rx: 470, ry: 217, phase: 4.15, width: 42, alpha: .90 },
+  ];
+  const AMBIENT_STEPS = 175, AMBIENT_LINES = 30;
+  const ambientX = new Float32Array(AMBIENT_STEPS + 1);
+  const ambientY = new Float32Array(AMBIENT_STEPS + 1);
+  const ambientNx = new Float32Array(AMBIENT_STEPS + 1);
+  const ambientNy = new Float32Array(AMBIENT_STEPS + 1);
+  const ambientWidths = new Float32Array(AMBIENT_STEPS + 1);
+  let ambientCanvas = null, ambientCtx = null, ambientClock = null, ambientRaf = 0;
+  let ambientVisible = false, ambientLast = 0, ambientEpoch = 0;
+  let ambientWasPlaying = false, ambientResumeAt = 0;
+  const ambientReduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  const resizeAmbient = () => {
+    if (!ambientCanvas || !ambientCtx) return;
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.5);
+    ambientCanvas.width = Math.round(window.innerWidth * dpr);
+    ambientCanvas.height = Math.round(window.innerHeight * dpr);
+    ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ambientLast = 0;
+  };
+
+  const drawAmbient = (now) => {
+    ambientRaf = 0;
+    if (!active || !ambientVisible || !ambientCtx || !ambientCanvas || document.hidden) return;
+    if (!ambientReduceMotion && now - ambientLast < 1000 / AMBIENT_FPS) {
+      ambientRaf = requestAnimationFrame(drawAmbient);
+      return;
+    }
+    ambientLast = now;
+    const w = window.innerWidth, h = window.innerHeight, ctx = ambientCtx;
+    const cx = w * .5, cy = h * .5;
+    const rx0 = Math.min(w, h * 1.9) * .40;
+    const ry0 = Math.min(h, w * .75) * .27;
+    const scaleX = rx0 / 384, scaleY = ry0 / 145.8, scale = Math.min(scaleX, scaleY);
+    const sec = ambientReduceMotion ? 0 : (now - ambientEpoch) / 1000;
+    const theta = 2 * Math.PI * (sec % AMBIENT_PERIOD) / AMBIENT_PERIOD;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = .52;
+    for (let i = 0; i < AMBIENT_WISPS.length; i++) {
+      const s = AMBIENT_WISPS[i];
+      const drift = .12 * Math.sin(theta + s.phase) - .045 * Math.sin(s.phase);
+      const rx = s.rx * scaleX + 5 * scale * Math.sin(theta + s.phase);
+      const ry = s.ry * scaleY + 4 * scale * Math.cos(theta + s.phase);
+      for (let j = 0; j <= AMBIENT_STEPS; j++) {
+        const u = j / AMBIENT_STEPS, th = s.start + s.span * u + drift;
+        const wave = .60 * Math.sin(th * 2 + s.phase + .42 * Math.sin(theta + .19 * i))
+          + .40 * Math.sin(th * 3 - s.phase + .28 * Math.sin(theta + .28 * i + 1));
+        const r = scale * (13 * Math.sin(th * 1.5 + s.phase * .8 + .25 * Math.sin(theta + 1.2 * i)) + 19 * wave);
+        ambientX[j] = cx + (rx + r) * Math.cos(th);
+        ambientY[j] = cy + (ry + r * .8) * Math.sin(th);
+        ambientNx[j] = Math.cos(th);
+        ambientNy[j] = Math.sin(th) * .81;
+        const fade = Math.pow(Math.sin(Math.PI * u), 1.8);
+        ambientWidths[j] = scale * s.width * Math.cos(th * (3 + (i % 2)) + s.phase + .55 * Math.sin(theta + .5 * i)) * fade;
+      }
+      const pulse = .78 + .22 * Math.sin(theta + s.phase);
+      for (let l = 0; l < AMBIENT_LINES; l++) {
+        const f = l / (AMBIENT_LINES - 1) - .5, edge = Math.abs(f) > .42;
+        const alpha = (edge ? .095 : .038) * pulse * s.alpha;
+        ctx.strokeStyle = "rgba(" + (edge ? "70,72,150" : "96,102,178") + "," + alpha + ")";
+        ctx.beginPath();
+        for (let j = 0; j <= AMBIENT_STEPS; j++) {
+          const x = ambientX[j] + ambientNx[j] * ambientWidths[j] * f;
+          const y = ambientY[j] + ambientNy[j] * ambientWidths[j] * f;
+          if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    if (!ambientReduceMotion) ambientRaf = requestAnimationFrame(drawAmbient);
+  };
+
+  const runAmbient = () => {
+    if (!ambientVisible || !ambientCtx || document.hidden || ambientRaf) return;
+    ambientRaf = requestAnimationFrame(drawAmbient);
+  };
+  const clockAmbient = () => {
+    if (!ambientClock) return;
+    const d = new Date();
+    ambientClock.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  const showAmbient = (show) => {
+    if (!ambientCanvas || !ambientClock || ambientVisible === show) return;
+    ambientVisible = show;
+    if (!show && ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
+    ambientCanvas.style.opacity = show ? "1" : "0";
+    ambientClock.style.opacity = show ? "1" : "0";
+    if (show) { clockAmbient(); runAmbient(); }
+  };
+  const updateAmbient = (playing) => {
+    if (!active || !ambientCanvas) return;
+    clockAmbient();
+    if (playing) {
+      ambientWasPlaying = true;
+      ambientResumeAt = 0;
+      showAmbient(false);
+      return;
+    }
+    if (ambientWasPlaying) {
+      if (!ambientResumeAt) ambientResumeAt = Date.now() + MUSIC_HIDE_MS;
+      if (Date.now() < ambientResumeAt) return;
+      ambientWasPlaying = false;
+      ambientResumeAt = 0;
+    }
+    showAmbient(true);
+  };
+  const clearAmbient = () => {
+    if (ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
+    if (ambientCanvas) ambientCanvas.remove();
+    if (ambientClock) ambientClock.remove();
+    ambientCanvas = null; ambientCtx = null; ambientClock = null;
+    ambientVisible = false; ambientWasPlaying = false; ambientResumeAt = 0;
+  };
+  const initAmbient = () => {
+    clearAmbient();
+    try {
+      const el = document.createElement("canvas");
+      el.id = "home-flex-ambient-silk";
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none;opacity:0;transition:opacity .85s ease;";
+      document.body.appendChild(el);
+      ambientCanvas = el;
+      ambientCtx = el.getContext("2d");
+      if (!ambientCtx) { clearAmbient(); return; }
+      const clock = document.createElement("div");
+      clock.id = "home-flex-ambient-clock";
+      clock.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);"
+        + "z-index:2147483001;pointer-events:none;opacity:0;transition:opacity .85s ease;"
+        + "font:200 clamp(28px,4.4vw,56px)/1 'Helvetica Neue',Arial,sans-serif;"
+        + "color:rgba(70,76,121,.50);letter-spacing:3.4px;font-variant-numeric:tabular-nums;"
+        + "text-shadow:0 1px 0 rgba(255,255,255,.55);white-space:nowrap;";
+      document.body.appendChild(clock);
+      ambientClock = clock;
+      ambientEpoch = performance.now();
+      ambientLast = 0;
+      resizeAmbient();
+      clockAmbient();
+    } catch (_) { clearAmbient(); } // Anzeige bleibt auch bei Canvas-Fehler bedienbar
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && active && ambientVisible) runAmbient();
+  });
+  window.addEventListener("resize", () => {
+    if (active && ambientCanvas) {
+      resizeAmbient();
+      if (ambientVisible) runAmbient();
+    }
+  });
+
   /* ---------- Musik-Anzeige (nur lesend aus dem hass-Objekt der Seite) ---------- */
   const getHass = () => { try { const ha = document.querySelector("home-assistant"); return (ha && ha.hass) || null; } catch (_) { return null; } };
   const fmt = (sec) => {
@@ -155,6 +319,7 @@
     if (!active) return;
     const hass = getHass();
     const st = hass && hass.states ? hass.states[PLAYER] : null;
+    updateAmbient(!!(st && st.state === "playing"));
     const playing = musicOn && st && st.state === "playing";
     if (!playing) {
       if (musicEl && musicEl.style.display !== "none") {
@@ -221,6 +386,7 @@
       document.body.appendChild(fallback);
     }
     active = true;
+    if (!fallback) initAmbient(); // Zusatzebene nur zusammen mit dem vorhandenen Originalring
     startedAt = Date.now();
     armAt = startedAt + 300;
     musicIdleSince = 0;
@@ -236,6 +402,7 @@
   const stop = () => {
     if (!active) return;
     active = false;
+    clearAmbient();
     ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel"].forEach((t) => window.removeEventListener(t, wakeEvent, true));
     window.removeEventListener("pointermove", wakeMove, true);
     setRingPulse(false);
