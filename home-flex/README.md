@@ -35,8 +35,11 @@ Diese Dateien bilden den zum Stichtag über die Home-Assistant-API eingelesenen 
 
 Dieser Export ist ein **Quellstand**, kein vollständiges Home-Assistant-Backup. Für eine Wiederherstellung müssen die Lovelace-Konfiguration über die Home-Assistant-Oberfläche bzw. deren API, die Custom-Ressourcen sowie Drittanbieter-Abhängigkeiten separat eingerichtet werden. Die internen `.storage`-Dateien niemals direkt überschreiben.
 
-## Bildschirmschoner (in HA eingespielt am 29.10.2026)
+## Bildschirmschoner (GitHub-Quellstand; HA-Live-Stand separat)
 
-`resources/local/home-flex-screensaver.js` (v1.2.3) braucht `home-flex-ring.js` ab v1.5.1. Einspielen in HA erfolgt getrennt und nur nach Freigabe: beide Dateien nach `www/`, Ressourcen mit neuer Versionsnummer registrieren, Dashboard neu laden. Einstellung pro Gerät über den Mond-Knopf links neben dem System-Knopf (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
+`resources/local/home-flex-screensaver.js` (Quellversion v1.2.4, **nicht automatisch in HA eingespielt**) braucht `home-flex-ring.js` ab v1.5.1. Einspielen in HA erfolgt getrennt und nur nach Freigabe: geänderte Screensaver-Datei nach `www/` kopieren, Ressource mit neuer Versionsnummer registrieren und Dashboard vollständig neu laden. Für diese Änderung bleibt der Ring v1.5.1 unverändert. Einstellung pro Gerät über den Mond-Knopf links neben dem System-Knopf (0 = aus, Standard 10 Min.); auf Handys (kürzere Bildschirmseite < 600 px) inaktiv.
 
 **v1.1.0 (Abdunkeln):** nach 2 Minuten Schoner dunkelt eine schwarze Überlagerung ab (Standard 35 %, wählbar Aus/60 %/35 %, pro Gerät im selben Einstellfeld). Seit 29.10.2026 gemergt und in HA eingespielt (aktueller Stand siehe `STATUS.md`).
+
+
+**v1.2.4 (Folgeänderung auf Basis von PR #21):** Der Einstellmodus wird mit „Fertig“ **oder** erneutem Klick auf den Mond-Knopf beendet; in beiden Fällen schließt sich das Feld, der Bildschirmschoner läuft weiter und die normale Aufwecksteuerung wird wieder aktiv. Klick außerhalb beendet den Schoner weiterhin. Gegen veraltete Browserdateien bei einer späteren HA-Einspielung die Ressource auf `/local/home-flex-screensaver.js?v=1.2.4` umstellen; kein Ring-Update nötig.

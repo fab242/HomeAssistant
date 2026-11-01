@@ -1,4 +1,4 @@
-/* Home Flex: Bildschirmschoner v1.2.3
+/* Home Flex: Bildschirmschoner v1.2.4
    - Nur im Dashboard /dashboard-home-flex, NICHT auf dem Handy (kürzere Bildschirmseite < 600 px).
    - Startet nach X Minuten ohne Bedienung; X wird pro Gerät im Browser gespeichert (0 = aus).
    - Zeigt den aktuellen Dashboard-Hintergrund: den animierten Ring aus home-flex-ring.js (>= 1.4.0)
@@ -7,6 +7,7 @@
    - Neu in 1.1.0: nach 2 Minuten Schoner dunkelt er zusätzlich ab (gegen Einbrennen), pro Gerät einstellbar: Aus / 60 % / 35 %.
    - Einstellung: Mond-Knopf direkt links neben dem Home-Flex-System-Knopf (gleiche Höhe, 8 px Abstand, nur auf Tablet/PC);
      ohne System-Knopf sitzt er fest oben rechts.
+   - 1.2.4: Einstellmodus mit „Fertig“ oder erneutem Mond-Klick beenden; Schoner läuft weiter.
    - 1.2.3: Zucken stärker und einstellbar (Leicht/Mittel/Stark), Taktlage verschiebbar (±25/100 ms, ½ Schlag), pro Gerät;
      „Takt einstellen“ startet den Schoner mit offenem Einstellfeld (Klicks darin wecken nicht). Braucht Ring >= 1.5.1.
    - 1.2.2: Ring zuckt im Takt (Ring >= 1.5.0): Tempo/Taktstart aus beat_bpm/beat_offset_ms des Spotify-Flex-Players,
@@ -310,7 +311,7 @@
     const go = document.createElement("button");
     go.type = "button"; go.textContent = active ? "Fertig" : "Jetzt starten"; go.style.cssText = CHIP(false) + "margin-bottom:12px;font-weight:650;";
     // beim Einstellen: „Fertig“ schließt das Feld, der Schoner läuft normal weiter
-    go.addEventListener("click", () => { if (active) { tuning = false; closePanel(); updateButton(); } else start(); });
+    go.addEventListener("click", () => { if (active) finishTuning(); else start(); });
     panel.appendChild(go);
     if (!active) {
       const tune = document.createElement("button");
@@ -401,8 +402,18 @@
 
   const setMinutes = (n) => { minutes = n; writeMin(n); lastActivity = Date.now(); updateButton(); };
   const closePanel = () => { if (panel) { panel.remove(); panel = null; } };
+  // Einstellmodus abschließen, ohne den laufenden Schoner zu stoppen.
+  const finishTuning = () => {
+    tuning = false;
+    closePanel();
+    updateButton();
+  };
   const openPanel = () => {
-    if (panel) { closePanel(); return; }
+    if (panel) {
+      if (active && tuning) finishTuning();
+      else closePanel();
+      return;
+    }
     panel = document.createElement("div");
     panel.style.cssText = STYLE_PANEL;
     renderPanel();

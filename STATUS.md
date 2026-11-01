@@ -90,3 +90,10 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - Schoner: im Mond-Feld „Zucken im Takt“ Leicht/Mittel/Stark (0,35/0,65/1, Standard Stark), „Takt verschieben“ −100/−25/+25/+100 ms, „½ Schlag“ und „0“ (zurücksetzen); pro Gerät gespeichert. Abklingen 160 ms.
 - „Takt einstellen“ startet den Schoner mit offenem Einstellfeld; Klicks im Feld und auf dem Mond wecken dann nicht, Mausbewegung auch nicht; Klick daneben beendet.
 - Logiktests (Verschiebung, ½ Schlag, gespeicherte Stärke) bestanden.
+
+
+## Home Flex – Schoner v1.2.4: Einstellmodus sauber abschließen (01.11.2026)
+- GitHub-Verlauf: PR #21 ist in `main` gemergt (`a063aae`); PR #22 wurde nur in `fix/home-flex-takt-fertig` gemergt. Dieser neue Übernahmebranch `port/home-flex-screensaver-v1.2.4-main` basiert auf `main` und enthält dieselbe v1.2.4-JavaScript-Datei. Eine Übernahme nach `main` erfordert einen eigenen, ausdrücklich freigegebenen PR-Merge. Keine Änderung an der laufenden HA-Instanz.
+- Neu: Gemeinsame Funktion `finishTuning()` beendet den Einstellmodus bei „Fertig“ und erneutem Klick auf den Mond-Knopf, ohne den laufenden Schoner zu stoppen. Das Einstellfeld schließt, der Mond-Knopf wird ausgeblendet und Maus-/Touch-Wecken funktioniert wieder. Normaler Sofortstart und Klick außerhalb bleiben unverändert.
+- Versionskopf des Schonermoduls auf **v1.2.4** angehoben; Ring bleibt bei **v1.5.1**. Cache-Busting über die Ressourcen-URL `?v=1.2.4` ist erst bei separat freigegebener HA-Einspielung vorgesehen.
+- Prüfung: JavaScript-Syntaxprüfung erfolgreich; ursprünglich **17/17**, bei der Übernahme erneut **22/22 isolierte DOM-/Ereignis-Regressionstests bestanden** (Normalmenü, „Fertig“, erneuter Mond-Klick, Taktänderung, Aufwecken über Klick/Maus/Touch, Start-Schutzfrist, Sofortstart bei „Aus“, Mobil-/Dashboard-Sperre und Fallback ohne Ring). Keine echte Browser-Live-Abnahme oder HA-Einspielung erfolgt.
