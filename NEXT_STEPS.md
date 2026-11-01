@@ -34,3 +34,9 @@
 - [ ] Browser: Musik-Karte im Schoner bei laufendem Spotify Flex prüfen (Cover, Texte, Zeiten laufen mit, Ausblenden bei Pause) (v1.2.0)
 - [ ] Ring im Takt prüfen, sobald Aligner 1.5.0 und Spotify Flex 1.17.4 live sind (v1.5.0/v1.2.2).
 - [ ] Mit „Takt einstellen“ (v1.2.3) passende Verschiebung finden; liegt sie bei vielen Titeln gleich, im Aligner (`LAG`) fest korrigieren (eigener Auftrag im Fremd-Repo).
+
+
+## Home Flex – Schoner v1.2.4: Folge-PR zu #21 (01.11.2026)
+- [ ] Neuen v1.2.4-PR gegen `fix/home-flex-takt-fertig` prüfen. PR #21 und den Folge-PR nur nach jeweils gesonderter ausdrücklicher Freigabe mergen; danach ggf. PR-Basis auf `main` umstellen.
+- [ ] Nach gesonderter HA-Live-Freigabe ausschließlich `www/home-flex-screensaver.js` auf v1.2.4 aktualisieren und die Lovelace-Ressource auf `/local/home-flex-screensaver.js?v=1.2.4` anheben; `home-flex-ring.js` v1.5.1 unverändert lassen. Danach Dashboard vollständig neu laden und Versions-/Dateiinhalt vergleichen.
+- [ ] Echte Browserprüfung auf Tablet und Desktop: „Takt einstellen“, Änderungen der Taktlage, „Fertig“, zweiter Mond-Klick, Klick außerhalb, Mausbewegung und Touch nach beiden Abschlusswegen, normaler „Jetzt starten“-Ablauf sowie Mobile-Sperre; weiterhin Ring-/Musik-/Abdunkel-Funktion prüfen.
