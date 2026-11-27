@@ -56,3 +56,7 @@
 - [ ] **Noch offene separate Browser- und Funktionsprüfungen:** Dashboard-Wechsel ohne vollständiges Neuladen, andere Schoner-Startzeiten, verborgene Tabs und weitere Browser-/Gerätekombinationen; exakter CSS-Pixel-Grenzfall der Smartphone-Sperre (< 600 px); Beat-Pulse mit echten Taktdaten; übrige Tastatur-/Touch-Bedienwege; Reduced Motion mit systemweiter Betriebssystem-Einstellung, anderen Browsern oder Umschaltung ohne Neuladen. Die bisherigen Sichttests ersetzen diese Sonderfälle nicht.
 
 - [x] **PR #24** (https://github.com/fab242/HomeAssistant/pull/24) geprüft, separat freigegeben und gemergt. HA-Einspielung separat freigegeben, durchgeführt und technisch verifiziert. **Tablet-Abnahme 6/6 laut Nutzer bestanden**; keine CI-Läufe oder instrumentierten Leistungsdaten als bestanden behauptet.
+
+## UniFi WAN3 – Speedtest (27.11.2026)
+- [ ] Kachel „Internet“ in Home Flex einmal im Browser antippen und den Testablauf prüfen (verbraucht einige hundert MB 5G-Volumen).
+- [ ] Automationen oder Dashboards prüfen, die noch auf `sensor.zentrale_unifi_wan3_speedtest_*` verweisen (Umbenennung 27.11.2026).

@@ -133,3 +133,10 @@ Nur bestätigte Änderungen und überprüfte Commits/PRs als erledigt markieren.
 - **3/3 Schritte laut Nutzerbeobachtung bestanden:** (1) Automatische Startzeit am Desktop auf 5 Minuten eingestellt, ohne Änderung. (2) Anderes HA-Dashboard im selben Browser-Tab nach vollständigem Neuladen mindestens 7 Minuten sichtbar im Vordergrund und ohne Eingabe: kein Home-Flex-Schonerstart, kein Mond-Knopf; Dashboard normal. (3) Rückkehr zu Home Flex im selben Tab, vollständiges Neuladen: Mond-Knopf wieder sichtbar; nach ungefähr 5 Minuten ohne Bedienung automatischer Schonerstart mit Originalring, Seidenlinien und Uhr.
 - **Gesamtstand:** Tablet 6/6 + Desktop 6/6 + Smartphone/Dashboard 3/3 + Reduced Motion 3/3 + Dashboard-Inaktivität 3/3 = **21/21 nutzerbestätigte manuelle Sichttests**. Historische Zwischenstände bleiben erhalten.
 - **Prüfgrenzen:** Ein Desktop-Browser, Startzeit 5 Minuten, vollständiges Neuladen beider Dashboards, jeweils sichtbarer Vordergrund-Tab. Nicht getestet: andere Startzeiten, Dashboard-Wechsel ohne Neuladen, verborgene Tabs oder weitere Browser/Geräte. Offen bleiben Smartphone-Grenzfall, Beat-Pulse mit echten Taktdaten, weitere Tastatur-/Touch-Wege, weitere Reduced-Motion-Bedingungen und instrumentierte CPU-/GPU-/Speicher-/Temperaturmessungen. Keine automatisierte Browserprüfung.
+
+## UniFi WAN3 – Speedtest (27.11.2026)
+- Integration `unifi_wan3` in Version 0.2.0 ist im Repository unter `unifi-wan3/` abgelegt (PR #31, per Squash nach `main` gemergt) und in Home Assistant aktiv.
+- Bestätigt: Button `button.unifi_wan3_speedtest` startet einen Test über die WAN3-Schnittstelle (`ui-speed test`); die Kachel „Internet“ zeigt in allen vier Home-Flex-Ansichten (Home, 15 Zoll, iPad, iPhone) auf diesen Button.
+- Bestätigter Testlauf: 717,97 Mbit/s Download, 56,72 Mbit/s Upload, 31 ms Ping.
+- Sensoren: `sensor.unifi_wan3_speedtest_download`, `_upload`, `_ping`, `_letzter_lauf`.
+- Grenze: Die Kachel wurde nicht per Antippen im Browser geprüft, nur der Button direkt ausgelöst.
