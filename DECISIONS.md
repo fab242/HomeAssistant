@@ -18,3 +18,6 @@ Weitere Entscheidungen nur mit belastbarem Kontext, Datum und Begründung ergän
 
 ## 29.10.2026 – Musik im Bildschirmschoner
 - Quelle nur `media_player.spotify_flex_player` (keine weiteren Player); kein Verschieben der Karte gegen Einbrennen – Abdunkeln bleibt der Einbrennschutz.
+
+| 2026-11-26 | Internet-Speedtest als eigene Funktion der `unifi_wan3`-Integration (Button plus Ergebnis-Sensoren) statt Wiederherstellung der alten SNMP-/UniFi-Speedtest-Entitäten | Die alten Entitäten waren tot; die Integration nutzt die vorhandene SSH-Verbindung zur UDM. Öffentliche IP und Provider werden nicht gespeichert. |
+| 2026-11-27 | Ergebnis-Sensoren des Speedtests behalten den letzten guten Wert; Fehler werden über `last_error` sichtbar gemacht | Ein fehlgeschlagener Test soll die Kachel nicht leeren. |
