@@ -1,0 +1,37 @@
+{
+  "title": "UniFi WAN3 Traffic",
+  "config": {
+    "step": {
+      "user": {
+        "title": "UDM-Verbindung",
+        "description": "Liest Tunnel-Zähler über SSH und startet auf Knopfdruck einen Speedtest. Passwort der UDM-Konsole verwenden.",
+        "data": {
+          "host": "UDM-Adresse",
+          "port": "SSH-Port",
+          "username": "SSH-Benutzer",
+          "password": "SSH-Passwort",
+          "interface": "WAN3-Schnittstelle",
+          "interval": "Abrufintervall in Sekunden"
+        }
+      },
+      "confirm": {
+        "title": "SSH-Host-Schlüssel bestätigen",
+        "description": "Prüfe den Fingerabdruck der UDM: {fingerprint}. Anschließend wird dieser Schlüssel fest gespeichert. Mit Absenden bestätigen.",
+        "data": {}
+      },
+      "reconfigure": {
+        "title": "SSH-Passwort ändern",
+        "data": {
+          "password": "Neues SSH-Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung oder Zählerabruf fehlgeschlagen. Prüfe SSH, Host, Passwort und Schnittstelle."
+    },
+    "abort": {
+      "already_configured": "Diese Schnittstelle ist bereits eingerichtet.",
+      "reconfigure_successful": "Verbindung aktualisiert."
+    }
+  }
+}
